@@ -70,7 +70,7 @@
                 </h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ url_for('financeiro_salvar') }}">
+                <form method="POST" action="{{ url_for('financeiro.financeiro_salvar') }}">
                     <div class="row">
                         <div class="col-md-3 mb-3">
                             <label for="cliente_id" class="form-label">Cliente *</label>
@@ -214,7 +214,7 @@
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <form method="post" action="{{ url_for('financeiro_deletar', id=lancamento.id) }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja deletar este lançamento?')">
+                                    <form method="post" action="{{ url_for('financeiro.financeiro_deletar', id=lancamento.id) }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja deletar este lançamento?')">
                                         <button type="submit" class="btn btn-danger btn-sm" title="Deletar Lançamento">
                                             <i class="bi bi-trash"></i>
                                         </button>
@@ -243,7 +243,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Carregar dados do gráfico mensal
-    fetch('{{ url_for("api_financeiro_mensal") }}')
+    fetch('{{ url_for("financeiro.api_financeiro_mensal") }}')
         .then(response => response.json())
         .then(data => {
             const ctx = document.getElementById('graficoMensal').getContext('2d');

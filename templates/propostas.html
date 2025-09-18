@@ -8,7 +8,7 @@
     <div class="card mb-4">
       <div class="card-header">Nova Proposta</div>
       <div class="card-body">
-        <form method="POST" action="{{ url_for('propostas_salvar') }}">
+        <form method="POST" action="{{ url_for('propostas.propostas_salvar') }}">
           <div class="mb-3">
             <label class="form-label">Cliente</label>
             <select class="form-select" name="cliente_id" required>
@@ -70,8 +70,8 @@
                 <td>{{ p.prazo or '-' }}</td>
                 <td>{{ p.criado_em.strftime('%d/%m/%Y') }}</td>
                 <td class="d-flex gap-2">
-                  <a class="btn btn-sm btn-secondary" href="{{ url_for('propostas_exportar', id=p.id) }}">PDF</a>
-                  <form method="POST" action="{{ url_for('propostas_deletar', id=p.id) }}" onsubmit="return confirm('Excluir esta proposta?')">
+                  <a class="btn btn-sm btn-secondary" href="{{ url_for('propostas.propostas_exportar', id=p.id) }}">PDF</a>
+                  <form method="POST" action="{{ url_for('propostas.propostas_deletar', id=p.id) }}" onsubmit="return confirm('Excluir esta proposta?')">
                     <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
                   </form>
                 </td>

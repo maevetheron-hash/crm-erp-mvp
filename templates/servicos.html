@@ -5,7 +5,7 @@
 {% block content %}
     <h1 class="mb-4">Serviços</h1>
 
-    <form method="post" action="{{ url_for('servicos_salvar') }}" class="row g-2 mb-4">
+    <form method="post" action="{{ url_for('servicos.servicos_salvar') }}" class="row g-2 mb-4">
       <div class="col-md-4"><input class="form-control" name="nome" placeholder="Nome do Serviço" required></div>
       <div class="col-md-2"><input class="form-control" name="preco" type="number" step="0.01" placeholder="Preço" required></div>
       <div class="col-md-5"><input class="form-control" name="descricao" placeholder="Descrição"></div>
@@ -22,7 +22,7 @@
           <td>R$ {{ "%.2f"|format(s.preco) }}</td>
           <td>{{ s.descricao }}</td>
           <td>
-            <form method="post" action="{{ url_for('servicos_deletar', id=s.id) }}" onsubmit="return confirm('Excluir este serviço?')">
+            <form method="post" action="{{ url_for('servicos.servicos_deletar', id=s.id) }}" onsubmit="return confirm('Excluir este serviço?')">
               <button class="btn btn-sm btn-danger">Excluir</button>
             </form>
           </td>

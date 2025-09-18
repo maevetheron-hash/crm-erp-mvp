@@ -21,7 +21,7 @@
                 </h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ url_for('agenda_salvar') }}">
+                <form method="POST" action="{{ url_for('agenda_bp.agenda_salvar') }}">
                     <div class="row">
                         <div class="col-md-3 mb-3">
                             <label for="cliente_id" class="form-label">Cliente *</label>
@@ -181,7 +181,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <form method="post" action="{{ url_for('agenda_deletar', id=evento.id) }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja deletar este compromisso?')">
+                                    <form method="post" action="{{ url_for('agenda_bp.agenda_deletar', id=evento.id) }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja deletar este compromisso?')">
                                         <button type="submit" class="btn btn-danger btn-sm" title="Deletar Compromisso">
                                             <i class="bi bi-trash"></i>
                                         </button>
@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', function() {
         slotMaxTime: '21:00:00',
         height: 'auto',
         events: function(fetchInfo, successCallback, failureCallback) {
-            fetch('{{ url_for("api_agenda") }}')
+            fetch('{{ url_for("agenda_bp.api_agenda") }}')
                 .then(response => response.json())
                 .then(data => successCallback(data))
                 .catch(error => failureCallback(error));
