@@ -316,6 +316,42 @@ def agenda_deletar(id):
     
     return redirect(url_for('agenda'))
 
+@app.route('/api/agenda')
+@login_required
+def api_agenda():
+    eventos = Agenda.query.all()
+    resultado = []
+    
+    for evento in eventos:
+        # Buscar nome do cliente
+        try:
+            cliente = Cliente.query.get(evento.cliente_id)
+            nome_cliente = cliente.nome if cliente else f"Cliente #{evento.cliente_id}"
+        except:
+            nome_cliente = f"Cliente #{evento.cliente_id}"
+        
+        # Buscar nome do serviço
+        try:
+            servico = Servico.query.get(evento.servico_id)
+            nome_servico = servico.nome if servico else f"Serviço #{evento.servico_id}"
+        except:
+            nome_servico = f"Serviço #{evento.servico_id}"
+        
+        # Montar evento para FullCalendar
+        evento_calendar = {
+            "id": evento.id,
+            "title": f"{nome_cliente} - {nome_servico}",
+            "start": evento.inicio.isoformat(),
+            "end": evento.fim.isoformat() if evento.fim else None,
+            "extendedProps": {
+                "status": evento.status,
+                "observacoes": evento.observacoes
+            }
+        }
+        resultado.append(evento_calendar)
+    
+    return jsonify(resultado)
+
 # --------- FINANCEIRO ----------
 @app.route('/financeiro')
 @login_required
