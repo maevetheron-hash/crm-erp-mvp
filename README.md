@@ -41,13 +41,14 @@ python -c "import flask, sqlalchemy, flask_login; print('Dependências OK')"
 
 ## Funcionalidades
 
-- ✅ Autenticação de usuários
-- ✅ Gestão de clientes
-- ✅ Gestão de serviços
-- ✅ Sistema de agenda
-- ✅ Controle financeiro
-- ✅ Dashboard com métricas
-- ✅ Exportação de propostas em PDF
+- ✅ **Autenticação de usuários** - Login/logout seguro
+- ✅ **Gestão de clientes** - CRUD completo de clientes
+- ✅ **Gestão de serviços** - Cadastro e controle de serviços
+- ✅ **Sistema de agenda** - Calendário interativo com FullCalendar
+- ✅ **Controle financeiro** - Lançamentos com gráficos mensais e semanais
+- ✅ **Dashboard com métricas** - Visão geral do negócio
+- ✅ **Exportação de propostas em PDF** - Geração automática de propostas
+- ✅ **Sistema totalmente funcional** - Todas as páginas testadas e funcionando
 
 ## Como Executar
 
