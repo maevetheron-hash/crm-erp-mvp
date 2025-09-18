@@ -444,6 +444,127 @@ def financeiro_deletar(id):
     
     return redirect(url_for('financeiro'))
 
+# --------- PROPOSTAS ----------
+@app.route('/propostas')
+@login_required
+def propostas_list():
+    clientes = Cliente.query.order_by(Cliente.nome).all()
+    propostas = Proposta.query.order_by(Proposta.criado_em.desc()).all()
+    moeda_simbolo = "R$" if current_user.moeda == "BRL" else "€"
+    return render_template('propostas.html', clientes=clientes, propostas=propostas, moeda_simbolo=moeda_simbolo)
+
+@app.route('/propostas/salvar', methods=['POST'])
+@login_required
+def propostas_salvar():
+    cliente_id = request.form.get('cliente_id')
+    titulo = request.form.get('titulo')
+    valor_str = request.form.get('valor')
+    prazo = request.form.get('prazo')
+    observacoes = request.form.get('observacoes')
+
+    if not cliente_id or not titulo or not valor_str:
+        flash('Cliente, título e valor são obrigatórios.', 'error')
+        return redirect(url_for('propostas_list'))
+
+    try:
+        valor = float((valor_str or '0').replace(',', '.'))
+        p = Proposta(
+            cliente_id=int(cliente_id),
+            titulo=titulo,
+            valor=valor,
+            prazo=prazo,
+            observacoes=observacoes,
+            criado_em=datetime.utcnow()
+        )
+        db.session.add(p)
+        db.session.commit()
+        flash('Proposta criada com sucesso!', 'success')
+    except Exception:
+        db.session.rollback()
+        flash('Erro ao salvar proposta.', 'error')
+
+    return redirect(url_for('propostas_list'))
+
+@app.route('/propostas/deletar/<int:id>', methods=['POST'])
+@login_required
+def propostas_deletar(id):
+    try:
+        p = Proposta.query.get_or_404(id)
+        db.session.delete(p)
+        db.session.commit()
+        flash('Proposta deletada com sucesso!', 'success')
+    except Exception:
+        db.session.rollback()
+        flash('Erro ao deletar proposta.', 'error')
+    return redirect(url_for('propostas_list'))
+
+@app.route('/propostas/exportar/<int:id>')
+@login_required
+def propostas_exportar(id):
+    p = Proposta.query.get_or_404(id)
+    c = Cliente.query.get(p.cliente_id)
+    cliente_nome = c.nome if c else f"Cliente #{p.cliente_id}"
+    moeda_simbolo = "R$" if current_user.moeda == "BRL" else "€"
+
+    os.makedirs('exports', exist_ok=True)
+    pdf_path = os.path.join('exports', f'proposta_{id}.pdf')
+
+    cnv = canvas.Canvas(pdf_path, pagesize=A4)
+    width, height = A4
+
+    # Cabeçalho com logotipo (opcional)
+    logo_path = os.path.join('static', 'logo.png')
+    y = height - 20*mm
+    if os.path.exists(logo_path):
+        try:
+            img = ImageReader(logo_path)
+            cnv.drawImage(img, 15*mm, y - 20*mm, 20*mm, 20*mm, preserveAspectRatio=True, mask='auto')
+        except Exception:
+            pass
+
+    # Título
+    cnv.setFont('Helvetica-Bold', 20)
+    cnv.drawString(40*mm, y - 5*mm, 'Proposta')
+
+    # Dados
+    cnv.setFont('Helvetica', 11)
+    y2 = y - 30*mm
+    cnv.drawString(20*mm, y2, f'Cliente: {cliente_nome}')
+    y2 -= 7*mm
+    cnv.drawString(20*mm, y2, f'Título: {p.titulo}')
+    y2 -= 7*mm
+    cnv.drawString(20*mm, y2, f'Valor: {moeda_simbolo} {p.valor:.2f}')
+    y2 -= 7*mm
+    if p.prazo:
+        cnv.drawString(20*mm, y2, f'Prazo: {p.prazo}')
+        y2 -= 7*mm
+    cnv.drawString(20*mm, y2, f'Data: {p.criado_em.strftime("%d/%m/%Y")}')
+    y2 -= 10*mm
+
+    # Observações (quebra simples)
+    cnv.setFont('Helvetica', 11)
+    cnv.drawString(20*mm, y2, 'Observações:')
+    y2 -= 7*mm
+    if p.observacoes:
+        for linha in str(p.observacoes).split('\n'):
+            cnv.drawString(25*mm, y2, linha[:100])
+            y2 -= 6*mm
+            if y2 < 20*mm:
+                cnv.showPage()
+                y2 = height - 30*mm
+    else:
+        cnv.drawString(25*mm, y2, '-')
+        y2 -= 6*mm
+
+    # Rodapé
+    cnv.setFont('Helvetica-Oblique', 10)
+    cnv.drawString(20*mm, 15*mm, 'Assinado digitalmente')
+
+    cnv.showPage()
+    cnv.save()
+
+    return send_file(pdf_path, as_attachment=True)
+
 @app.route('/api/financeiro/mensal')
 @login_required
 def api_financeiro_mensal():

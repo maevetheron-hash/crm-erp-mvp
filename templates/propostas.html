@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Propostas{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-5">
+    <div class="card mb-4">
+      <div class="card-header">Nova Proposta</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('propostas_salvar') }}">
+          <div class="mb-3">
+            <label class="form-label">Cliente</label>
+            <select class="form-select" name="cliente_id" required>
+              <option value="">Selecione...</option>
+              {% for c in clientes %}
+              <option value="{{ c.id }}">{{ c.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Título</label>
+            <input type="text" class="form-control" name="titulo" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Valor ({{ moeda_simbolo }})</label>
+            <input type="text" class="form-control" name="valor" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Prazo</label>
+            <input type="text" class="form-control" name="prazo" placeholder="ex: 15 dias"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Observações</label>
+            <textarea class="form-control" rows="4" name="observacoes"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header">Propostas</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Título</th>
+                <th>Valor</th>
+                <th>Prazo</th>
+                <th>Criado em</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in propostas %}
+              <tr>
+                <td>{{ p.id }}</td>
+                <td>
+                  {% set cli = clientes|selectattr('id', 'equalto', p.cliente_id)|first %}
+                  {{ cli.nome if cli else ('Cliente #' ~ p.cliente_id) }}
+                </td>
+                <td>{{ p.titulo }}</td>
+                <td>{{ moeda_simbolo }} {{ '%.2f'|format(p.valor) }}</td>
+                <td>{{ p.prazo or '-' }}</td>
+                <td>{{ p.criado_em.strftime('%d/%m/%Y') }}</td>
+                <td class="d-flex gap-2">
+                  <a class="btn btn-sm btn-secondary" href="{{ url_for('propostas_exportar', id=p.id) }}">PDF</a>
+                  <form method="POST" action="{{ url_for('propostas_deletar', id=p.id) }}" onsubmit="return confirm('Excluir esta proposta?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="7" class="text-center">Nenhuma proposta cadastrada.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
