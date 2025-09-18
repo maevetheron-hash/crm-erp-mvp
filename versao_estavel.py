@@ -444,5 +444,77 @@ def financeiro_deletar(id):
     
     return redirect(url_for('financeiro'))
 
+@app.route('/api/financeiro/mensal')
+@login_required
+def api_financeiro_mensal():
+    # Obter mês atual
+    hoje = date.today()
+    inicio_mes = date(hoje.year, hoje.month, 1)
+    if hoje.month == 12:
+        fim_mes = date(hoje.year + 1, 1, 1) - timedelta(days=1)
+    else:
+        fim_mes = date(hoje.year, hoje.month + 1, 1) - timedelta(days=1)
+    
+    # Buscar lançamentos pagos do mês atual
+    try:
+        lancamentos_pagos = Lancamento.query.filter(
+            Lancamento.data >= inicio_mes,
+            Lancamento.data <= fim_mes,
+            Lancamento.status == 'pago'
+        ).all()
+    except:
+        lancamentos_pagos = []
+    
+    # Agrupar por dia e somar valores
+    totais_por_dia = {}
+    for lancamento in lancamentos_pagos:
+        dia_str = lancamento.data.strftime('%Y-%m-%d')
+        if dia_str not in totais_por_dia:
+            totais_por_dia[dia_str] = 0.0
+        totais_por_dia[dia_str] += lancamento.valor
+    
+    # Converter para lista de dicionários
+    resultado = [
+        {"dia": dia, "total": total}
+        for dia, total in sorted(totais_por_dia.items())
+    ]
+    
+    return jsonify(resultado)
+
+@app.route('/api/financeiro/semanal')
+@login_required
+def api_financeiro_semanal():
+    hoje = date.today()
+    
+    # Calcular as últimas 6 semanas (incluindo a atual)
+    resultado = []
+    
+    for i in range(5, -1, -1):  # 5, 4, 3, 2, 1, 0 (6 semanas)
+        # Calcular a segunda-feira da semana (i semanas atrás)
+        dias_atras = i * 7 + hoje.weekday()  # hoje.weekday(): 0=segunda, 6=domingo
+        segunda_feira = hoje - timedelta(days=dias_atras)
+        domingo = segunda_feira + timedelta(days=6)
+        
+        # Label da semana no formato YYYY-Www
+        ano, semana, _ = segunda_feira.isocalendar()
+        semana_label = f"{ano}-W{semana:02d}"
+        
+        # Somar lançamentos pagos da semana
+        try:
+            total_semana = db.session.query(func.sum(Lancamento.valor)).filter(
+                Lancamento.status == 'pago',
+                Lancamento.data >= segunda_feira,
+                Lancamento.data <= domingo
+            ).scalar() or 0.0
+        except:
+            total_semana = 0.0
+        
+        resultado.append({
+            "semana_label": semana_label,
+            "total": total_semana
+        })
+    
+    return jsonify(resultado)
+
 if __name__ == '__main__':
     app.run(debug=True)
