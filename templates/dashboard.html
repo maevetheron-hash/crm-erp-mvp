@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CRM ERP MVP{% endblock %}
+
+{% block content %}
+<div class="py-3">
+    <!-- 1) Título -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </h1>
+        </div>
+    </div>
+
+    <!-- 2) Linha de Cards -->
+    <div class="row mb-4">
+        <div class="col-12 col-md-4 mb-3">
+            <div class="card shadow-sm rounded-3">
+                <div class="card-body text-center">
+                    <div class="d-flex flex-column align-items-center">
+                        <i class="bi bi-people display-4 text-primary mb-2"></i>
+                        <h5 class="card-title">Clientes ativos</h5>
+                        <h2 class="text-primary mb-0">{{ clientes_ativos or 0 }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <div class="card shadow-sm rounded-3">
+                <div class="card-body text-center">
+                    <div class="d-flex flex-column align-items-center">
+                        <i class="bi bi-calendar-check display-4 text-warning mb-2"></i>
+                        <h5 class="card-title">Sessões de hoje</h5>
+                        <h2 class="text-warning mb-0">{{ sessoes_hoje or 0 }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <div class="card shadow-sm rounded-3">
+                <div class="card-body text-center">
+                    <div class="d-flex flex-column align-items-center">
+                        <i class="bi bi-cash-stack display-4 text-success mb-2"></i>
+                        <h5 class="card-title">Faturamento do mês</h5>
+                        <h2 class="text-success mb-0">{{ moeda_simbolo }} {{ '%.2f'|format(faturamento_mes or 0) }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3) CTA Central -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ url_for('clientes_list') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle"></i> Novo Cliente
+                </a>
+                <a href="{{ url_for('agenda') }}" class="btn btn-success btn-lg">
+                    <i class="bi bi-plus-circle"></i> Nova Sessão
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4) Gráfico Semanal -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm rounded-3">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0 text-center">
+                        <i class="bi bi-graph-up"></i> Faturamento das Últimas 6 Semanas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div style="position: relative; height: 400px;">
+                        <canvas id="grafSemanal"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Carregar dados do gráfico semanal
+    fetch('/api/financeiro/semanal')
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('grafSemanal').getContext('2d');
+            
+            // Preparar dados para o gráfico
+            const labels = data.map(item => item.semana_label);
+            const valores = data.map(item => item.total);
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Faturamento ({{ moeda_simbolo }})',
+                        data: valores,
+                        backgroundColor: 'rgba(25, 135, 84, 0.8)',
+                        borderColor: 'rgba(25, 135, 84, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Faturamento: {{ moeda_simbolo }} ' + context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '{{ moeda_simbolo }} ' + value.toFixed(2);
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Semanas',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => {
+            console.error('Erro ao carregar dados do gráfico semanal:', error);
+            // Exibir mensagem de erro no canvas
+            const ctx = document.getElementById('grafSemanal').getContext('2d');
+            ctx.font = '16px Arial';
+            ctx.fillStyle = '#dc3545';
+            ctx.textAlign = 'center';
+            ctx.fillText('Erro ao carregar dados do gráfico', ctx.canvas.width/2, ctx.canvas.height/2);
+        });
+});
+</script>
+
+{% endblock %}
