@@ -1,34 +1,148 @@
 {% extends "base.html" %}
 
-{% block title %}Serviços - CRM ERP MVP{% endblock %}
+{% block title %}{{ _('Serviços') }} - Flowy{% endblock %}
 
 {% block content %}
-    <h1 class="mb-4">Serviços</h1>
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="page-title">
+                    <i class="bi bi-gear me-2"></i>{{ _('Serviços') }}
+                </h1>
+                <div class="d-flex gap-2">
+                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                        <i class="bi bi-check-circle me-1"></i>{{ servicos|length }} {{ _('serviços') }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <form method="post" action="{{ url_for('servicos.servicos_salvar') }}" class="row g-2 mb-4">
-      <div class="col-md-4"><input class="form-control" name="nome" placeholder="Nome do Serviço" required></div>
-      <div class="col-md-2"><input class="form-control" name="preco" type="number" step="0.01" placeholder="Preço" required></div>
-      <div class="col-md-5"><input class="form-control" name="descricao" placeholder="Descrição"></div>
-      <div class="col-md-1 d-grid"><button class="btn btn-primary" type="submit">Salvar</button></div>
+    <!-- Formulário de Novo Serviço -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 p-4">
+                    <h5 class="card-title">
+                        <i class="bi bi-plus-circle me-2"></i>{{ _('Novo Serviço') }}
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" action="{{ url_for('servicos.servicos_salvar') }}">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="nome" class="form-label">{{ _('Nome do Serviço') }} *</label>
+                                <input type="text" class="form-control form-control-lg" id="nome" name="nome" 
+                                       placeholder="{{ _('Ex: Consultoria, Desenvolvimento, Suporte') }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="preco" class="form-label">{{ _('Preço') }} *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">{{ moeda_simbolo }}</span>
+                                    <input type="number" class="form-control form-control-lg" id="preco" name="preco" 
+                                           step="0.01" min="0" placeholder="0.00" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="descricao" class="form-label">{{ _('Descrição') }}</label>
+                                <input type="text" class="form-control form-control-lg" id="descricao" name="descricao" 
+                                       placeholder="{{ _('Descrição detalhada do serviço') }}">
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                    <i class="bi bi-check-circle me-1"></i>{{ _('Salvar') }}
+                                </button>
+                            </div>
+                        </div>
     </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <table class="table table-striped align-middle">
-      <thead><tr><th>ID</th><th>Nome</th><th>Preço</th><th>Descrição</th><th></th></tr></thead>
+    <!-- Lista de Serviços -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 p-4">
+                    <h5 class="card-title">
+                        <i class="bi bi-list-ul me-2"></i>{{ _('Lista de Serviços') }}
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if servicos %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-0 px-4 py-3">{{ _('ID') }}</th>
+                                        <th class="border-0 px-4 py-3">{{ _('Nome') }}</th>
+                                        <th class="border-0 px-4 py-3">{{ _('Preço') }}</th>
+                                        <th class="border-0 px-4 py-3">{{ _('Descrição') }}</th>
+                                        <th class="border-0 px-4 py-3 text-center">{{ _('Ações') }}</th>
+                                    </tr>
+                                </thead>
       <tbody>
         {% for s in servicos %}
-        <tr>
-          <td>{{ s.id }}</td>
-          <td>{{ s.nome }}</td>
-          <td>R$ {{ "%.2f"|format(s.preco) }}</td>
-          <td>{{ s.descricao }}</td>
-          <td>
-            <form method="post" action="{{ url_for('servicos.servicos_deletar', id=s.id) }}" onsubmit="return confirm('Excluir este serviço?')">
-              <button class="btn btn-sm btn-danger">Excluir</button>
+                                    <tr class="border-0">
+                                        <td class="px-4 py-3">
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ s.id }}</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-success bg-opacity-10 me-3" style="width: 40px; height: 40px;">
+                                                    <i class="bi bi-gear text-success"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0 fw-semibold">{{ s.nome }}</h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span class="money-value">{{ money(s.preco, moeda, locale) }}</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            {% if s.descricao %}
+                                                <span class="text-muted">{{ s.descricao[:60] }}{% if s.descricao|length > 60 %}...{% endif %}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-4 py-3 text-center">
+                                            <form method="post" action="{{ url_for('servicos.servicos_deletar', id=s.id) }}" 
+                                                  onsubmit="return confirm('{{ _('Tem certeza que deseja excluir este serviço?') }}')" 
+                                                  style="display: inline;">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                        title="{{ _('Excluir Serviço') }}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
             </form>
           </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                                 style="width: 80px; height: 80px;">
+                                <i class="bi bi-gear display-4 text-muted"></i>
+                            </div>
+                            <div class="empty-state">
+                                <div class="icon">
+                                    <i class="bi bi-gear display-4 text-muted"></i>
+                                </div>
+                                <h5>{{ _('Nenhum serviço cadastrado') }}</h5>
+                                <p>{{ _('Adicione seu primeiro serviço usando o formulário acima!') }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

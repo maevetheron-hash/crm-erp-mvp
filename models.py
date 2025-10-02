@@ -12,7 +12,22 @@ class Cliente(db.Model):
     nome = db.Column(db.String(100), nullable=False)
     telefone = db.Column(db.String(20))
     email = db.Column(db.String(100))
+    data_nascimento = db.Column(db.Date)
+    empresa = db.Column(db.String(100))
+    cargo = db.Column(db.String(100))
+    cep = db.Column(db.String(10))
+    logradouro = db.Column(db.String(200))
+    numero = db.Column(db.String(20))
+    complemento = db.Column(db.String(100))
+    bairro = db.Column(db.String(100))
+    cidade = db.Column(db.String(100))
+    estado = db.Column(db.String(2))
+    genero = db.Column(db.String(20))
+    status_crm = db.Column(db.String(20), default='contato_inicial')  # contato_inicial, potencial_cliente, cliente
+    fonte_origem = db.Column(db.String(100))  # indicação, site, redes sociais, etc.
     observacoes = db.Column(db.Text)
+    criado_em = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    atualizado_em = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 class Servico(db.Model):
     __tablename__ = 'servicos'
@@ -58,4 +73,5 @@ class Proposta(db.Model):
     valor = db.Column(db.Float, nullable=False)
     prazo = db.Column(db.String(50))
     observacoes = db.Column(db.Text)
+    status = db.Column(db.String(20), default='pendente', nullable=False)
     criado_em = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)

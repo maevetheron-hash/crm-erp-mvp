@@ -1,0 +1,98 @@
+{% for evento in eventos_detalhados %}
+    <tr class="border-0">
+        <td class="px-4 py-3">
+            <div class="d-flex align-items-center">
+                <div class="bg-primary bg-opacity-10 me-3" style="width: 40px; height: 40px;">
+                    <i class="bi bi-person text-primary"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-semibold">{{ evento.cliente_nome }}</h6>
+                </div>
+            </div>
+        </td>
+        <td class="px-4 py-3">
+            <span class="fw-semibold">{{ evento.servico_nome }}</span>
+        </td>
+        <td class="px-4 py-3">
+            {% set _data = evento.inicio.strftime('%d/%m/%Y') if evento.inicio else '-' %}
+            {% set _hora = evento.inicio.strftime('%H:%M') if evento.inicio else '-' %}
+            <div class="d-flex flex-column">
+                <span class="fw-semibold">{{ _data }}</span>
+                <span class="text-muted">{{ _hora }}</span>
+            </div>
+        </td>
+        <td class="px-4 py-3">
+            {% if evento.status == 'pendente' %}
+                <span class="status-icon status-pendente" title="{{ _('Pendente') }}" aria-label="{{ _('Pendente') }}">
+                    <i class="bi bi-clock"></i>
+                </span>
+            {% elif evento.status == 'confirmado' %}
+                <span class="status-icon status-confirmado" title="{{ _('Confirmado') }}" aria-label="{{ _('Confirmado') }}">
+                    <i class="bi bi-check2"></i>
+                </span>
+            {% elif evento.status == 'concluido' %}
+                <span class="status-icon status-concluido" title="{{ _('Concluído') }}" aria-label="{{ _('Concluído') }}">
+                    <i class="bi bi-check-circle"></i>
+                </span>
+            {% else %}
+                <span class="status-icon" style="background-color:#6c757d;" title="{{ evento.status }}" aria-label="{{ evento.status }}">
+                    <i class="bi bi-question"></i>
+                </span>
+            {% endif %}
+        </td>
+        <td class="px-4 py-3">
+            {% if evento.observacoes %}
+                <span class="text-muted small">{{ evento.observacoes[:50] }}{% if evento.observacoes|length > 50 %}...{% endif %}</span>
+            {% else %}
+                <span class="text-muted">-</span>
+            {% endif %}
+        </td>
+        <td class="px-4 py-3 text-center">
+            <div class="d-flex gap-1 justify-content-center">
+                {% if evento.cliente_telefone_so_numeros %}
+                    <a href="https://api.whatsapp.com/send?phone=55{{ evento.cliente_telefone_so_numeros }}&text={{ ('Olá ' ~ evento.cliente_nome ~ ', seu horário está marcado para ' ~ evento.data_hora_formatada ~ '.') | urlencode }}" 
+                       class="btn btn-outline-success btn-sm" target="_blank" title="{{ _('Enviar WhatsApp') }}">
+                        <i class="bi bi-whatsapp"></i>
+                    </a>
+                {% else %}
+                    <button class="btn btn-outline-success btn-sm" disabled title="{{ _('Cliente sem telefone') }}">
+                        <i class="bi bi-whatsapp"></i>
+                    </button>
+                {% endif %}
+                {% if evento.cliente_email %}
+                    <a href="mailto:{{ evento.cliente_email }}?subject={{ 'Lembrete de consulta'|urlencode }}&body={{ ('Olá ' ~ evento.cliente_nome ~ ', lembrete do seu horário ' ~ evento.data_hora_formatada ~ '.') | urlencode }}" 
+                       class="btn btn-outline-info btn-sm" title="{{ _('Enviar Email') }}">
+                        <i class="bi bi-envelope"></i>
+                    </a>
+                {% else %}
+                    <button class="btn btn-outline-info btn-sm" disabled title="{{ _('Cliente sem email') }}">
+                        <i class="bi bi-envelope"></i>
+                    </button>
+                {% endif %}
+            </div>
+        </td>
+        <td class="px-4 py-3 text-center">
+            <div class="d-inline-flex gap-1">
+                <div class="dropdown">
+                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ _('Ajustar status') }}">
+                        <i class="bi bi-gear"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><form method="post" action="{{ url_for('agenda_bp.agenda_status', id=evento.id, status='pendente') }}"><button class="dropdown-item" type="submit">{{ _('Agendamento pendente') }}</button></form></li>
+                        <li><form method="post" action="{{ url_for('agenda_bp.agenda_status', id=evento.id, status='confirmado') }}"><button class="dropdown-item" type="submit">{{ _('Agendamento confirmado') }}</button></form></li>
+                        <li><form method="post" action="{{ url_for('agenda_bp.agenda_status', id=evento.id, status='concluido') }}"><button class="dropdown-item" type="submit">{{ _('Serviço concluído') }}</button></form></li>
+                    </ul>
+                </div>
+                <form method="post" action="{{ url_for('agenda_bp.agenda_deletar', id=evento.id) }}" 
+                      onsubmit="return confirmDeleteAgenda()" 
+                      style="display: inline;">
+                    <button type="submit" class="btn btn-outline-danger btn-sm" 
+                            title="{{ _('Deletar Compromisso') }}">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </td>
+    </tr>
+{% endfor %}
+

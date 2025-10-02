@@ -1,37 +1,830 @@
 {% extends "base.html" %}
 
-{% block title %}Clientes - CRM ERP MVP{% endblock %}
+{% block title %}{{ _('Clientes') }} - Flowy{% endblock %}
 
 {% block content %}
-    <h1 class="mb-4">Clientes</h1>
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="page-title">
+                    <i class="bi bi-people me-2"></i>{{ _('Clientes') }}
+                </h1>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovoCliente">
+                        <i class="bi bi-person-plus me-1"></i>{{ _('Novo Cliente') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <form method="post" action="{{ url_for('clientes.clientes_salvar') }}" class="row g-2 mb-4">
-      <div class="col-md-3"><input class="form-control" name="nome" placeholder="Nome" required></div>
-      <div class="col-md-2"><input class="form-control" name="telefone" placeholder="Telefone"></div>
-      <div class="col-md-3"><input class="form-control" name="email" placeholder="E-mail"></div>
-      <div class="col-md-3"><input class="form-control" name="observacoes" placeholder="Observações"></div>
-      <div class="col-md-1 d-grid"><button class="btn btn-primary" type="submit">Salvar</button></div>
-    </form>
+    <!-- Dashboard de Clientes -->
+    <div class="row mb-4">
+        <!-- Total de Clientes -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary bg-opacity-10 me-3">
+                            <i class="bi bi-people text-primary"></i>
+                        </div>
+                        <h6 class="card-title-inline mb-0">Total de Clientes</h6>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-1">{{ dashboard_data.total_clientes }}</h4>
+                    <p class="text-muted mb-1" style="font-size: 1rem; text-transform: capitalize;">{{ _('Clientes em') }} {{ current_month_name }}</p>
+                    <p class="mb-0 comparative-data">
+                        {% if dashboard_data.clientes_mes_atual > dashboard_data.clientes_mes_passado %}
+                            <i class="bi bi-arrow-up text-success"></i>
+                            +{{ dashboard_data.clientes_mes_atual - dashboard_data.clientes_mes_passado }} {{ _('vs mês anterior') }}
+                        {% elif dashboard_data.clientes_mes_atual < dashboard_data.clientes_mes_passado %}
+                            <i class="bi bi-arrow-down text-danger"></i>
+                            {{ dashboard_data.clientes_mes_atual - dashboard_data.clientes_mes_passado }} {{ _('vs mês anterior') }}
+                        {% else %}
+                            <i class="bi bi-dash text-muted"></i>
+                            0 {{ _('vs mês anterior') }}
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <table class="table table-striped align-middle">
-      <thead><tr><th>ID</th><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Obs</th><th></th></tr></thead>
+    <!-- Gráfico de Pizza (Status dos Clientes) -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-0 p-4">
+                    <h5 class="card-title-highlight">
+                        <i class="bi bi-pie-chart me-2"></i>Status dos Clientes do Mês
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <canvas id="clientesChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Clientes -->
+
+    <!-- Lista de Clientes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title-highlight mb-0">
+                            <i class="bi bi-list-ul me-2"></i>{{ _('Lista de Clientes') }}
+                        </h5>
+                        <div class="d-flex gap-2 align-items-center">
+                            <!-- Campo de Pesquisa -->
+                            <div class="input-group" style="width: 200px;">
+                                <input type="text" class="form-control form-control-sm" 
+                                       placeholder="{{ _('Pesquisar...') }}" 
+                                       id="campoPesquisa" 
+                                       value="{{ pesquisa or '' }}"
+                                       onkeypress="if(event.key==='Enter') pesquisarClientes()">
+                                <button class="btn btn-outline-secondary btn-sm" type="button" onclick="pesquisarClientes()">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                            <!-- Filtro de Status -->
+                            <select class="form-select form-select-sm" style="width: auto;" onchange="filtrarClientes()">
+                                <option value="todos" {% if status_filter == 'todos' %}selected{% endif %}>Todos os Status</option>
+                                <option value="potencial" {% if status_filter == 'potencial' %}selected{% endif %}>Potencial</option>
+                                <option value="ativo" {% if status_filter == 'ativo' %}selected{% endif %}>Ativo</option>
+                                <option value="inativo" {% if status_filter == 'inativo' %}selected{% endif %}>Inativo</option>
+                            </select>
+                            <!-- Ordenação -->
+                            <select class="form-select form-select-sm" style="width: auto;" onchange="ordenarClientes()">
+                                <option value="nome" {% if ordenacao == 'nome' %}selected{% endif %}>Ordenar por Nome</option>
+                                <option value="data_criacao" {% if ordenacao == 'data_criacao' %}selected{% endif %}>Data de Criação</option>
+                                <option value="status" {% if ordenacao == 'status' %}selected{% endif %}>Status</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if clientes %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-0 px-2 py-2" style="width: 60px;">{{ _('ID') }}</th>
+                                        <th class="border-0 px-2 py-2">{{ _('Nome') }}</th>
+                                        <th class="border-0 px-2 py-2" style="width: 120px;">{{ _('Status') }}</th>
+                                        <th class="border-0 px-2 py-2">{{ _('Telefone') }}</th>
+                                        <th class="border-0 px-2 py-2">{{ _('E-mail') }}</th>
+                                        <th class="border-0 px-2 py-2">{{ _('Empresa') }}</th>
+                                        <th class="border-0 px-2 py-2" style="width: 100px;">{{ _('Data Cadastro') }}</th>
+                                        <th class="border-0 px-2 py-2 text-center" style="width: 100px;">{{ _('Ações') }}</th>
+                                    </tr>
+                                </thead>
       <tbody>
         {% for c in clientes %}
-        <tr>
-          <td>{{ c.id }}</td>
-          <td>{{ c.nome }}</td>
-          <td>{{ c.telefone }}</td>
-          <td>{{ c.email }}</td>
-          <td>{{ c.observacoes }}</td>
-          <td>
-            <form method="post" action="{{ url_for('clientes.clientes_deletar', id=c.id) }}" onsubmit="return confirm('Excluir este cliente?')">
-              <button class="btn btn-sm btn-danger">Excluir</button>
+                                    <tr class="border-0">
+                                        <td class="px-2 py-2 align-middle">
+                                            <span class="badge bg-light text-muted" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">{{ c.id }}</span>
+                                        </td>
+                                        <td class="px-2 py-2 align-middle">
+                                            <h6 class="mb-0 fw-semibold" style="font-size: 0.875rem;">{{ c.nome }}</h6>
+                                        </td>
+                                        <td class="px-2 py-2 align-middle">
+                                        {% if c.status_crm in ['contato_inicial','potencial','potencial_cliente'] %}
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-info rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 20px; height: 20px;">
+                                                        <i class="bi bi-person-plus text-white" style="font-size: 0.6rem;"></i>
+                                                    </div>
+                                                    <span class="text-muted small">Potencial</span>
+                                                </div>
+                                            {% elif c.status_crm in ['ativo','cliente'] %}
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-success rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 20px; height: 20px;">
+                                                        <i class="bi bi-check text-white" style="font-size: 0.6rem;"></i>
+                                                    </div>
+                                                    <span class="text-muted small">Ativo</span>
+                                                </div>
+                                            {% elif c.status_crm == 'inativo' %}
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-secondary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 20px; height: 20px;">
+                                                        <i class="bi bi-slash-circle text-white" style="font-size: 0.6rem;"></i>
+                                                    </div>
+                                                    <span class="text-muted small">Inativo</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-secondary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 20px; height: 20px;">
+                                                        <i class="bi bi-question text-white" style="font-size: 0.6rem;"></i>
+                                                    </div>
+                                                    <span class="text-muted small">{{ c.status_crm }}</span>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-2 py-2 align-middle">
+                                            {% if c.telefone %}
+                                                <span class="text-muted" style="font-size: 0.875rem;">
+                                                    <i class="bi bi-telephone me-1"></i>{{ c.telefone }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-2 py-2 align-middle">
+                                            {% if c.email %}
+                                                <span class="text-muted" style="font-size: 0.875rem;">
+                                                    <i class="bi bi-envelope me-1"></i>{{ c.email }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-2 py-2 align-middle">
+                                            {% if c.empresa %}
+                                                <span class="text-muted" style="font-size: 0.875rem;">{{ c.empresa }}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-2 py-2 align-middle">
+                                            <span class="text-muted" style="font-size: 0.875rem;">
+                                                {{ c.criado_em.strftime('%d/%m/%Y') if c.criado_em else '-' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-2 py-2 text-center align-middle">
+                                            <div class="d-flex gap-1 justify-content-center">
+                                                <!-- Editar -->
+                                                <button type="button" class="btn btn-outline-warning btn-sm" 
+                                                        title="{{ _('Editar Cliente') }}" 
+                                                        onclick="abrirModalEdicao({{ c.id }}, '{{ c.nome|e }}', '{{ c.telefone|e if c.telefone else '' }}', '{{ c.email|e if c.email else '' }}', '{{ c.data_nascimento.strftime('%Y-%m-%d') if c.data_nascimento else '' }}', '{{ c.status_crm|e if c.status_crm else '' }}', '{{ c.fonte_origem|e if c.fonte_origem else '' }}', '{{ c.empresa|e if c.empresa else '' }}', '{{ c.cargo|e if c.cargo else '' }}', '{{ c.cep|e if c.cep else '' }}', '{{ c.logradouro|e if c.logradouro else '' }}', '{{ c.numero|e if c.numero else '' }}', '{{ c.complemento|e if c.complemento else '' }}', '{{ c.bairro|e if c.bairro else '' }}', '{{ c.cidade|e if c.cidade else '' }}', '{{ c.estado|e if c.estado else '' }}', '{{ c.observacoes|e if c.observacoes else '' }}')">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                
+                                                <!-- Excluir -->
+                                                <form method="post" action="{{ url_for('clientes.clientes_deletar', id=c.id) }}" 
+                                                      onsubmit="return confirm('{{ _('Tem certeza que deseja excluir este cliente?') }}')" 
+                                                      style="display: inline;">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                            title="{{ _('Excluir Cliente') }}">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
             </form>
+                                            </div>
           </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                                 style="width: 80px; height: 80px;">
+                                <i class="bi bi-people display-4 text-muted"></i>
+                            </div>
+                            <div class="empty-state">
+                                <div class="icon">
+                                    <i class="bi bi-people display-4 text-muted"></i>
+                                </div>
+                                <h5>{{ _('Nenhum cliente cadastrado') }}</h5>
+                                <p>{{ _('Adicione seu primeiro cliente usando o formulário acima!') }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Paginação -->
+                    {% if total_paginas > 1 %}
+                    <div class="card-footer bg-white border-0 p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted">
+                                <small>
+                                    {{ _('Mostrando') }} {{ ((pagina - 1) * itens_por_pagina) + 1 }} 
+                                    {{ _('até') }} {{ [pagina * itens_por_pagina, total_clientes]|min }} 
+                                    {{ _('de') }} {{ total_clientes }} {{ _('clientes') }}
+                                </small>
+                            </div>
+                            <nav aria-label="Navegação de páginas">
+                                <ul class="pagination pagination-sm mb-0">
+                                    <!-- Página anterior -->
+                                    {% if pagina > 1 %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('clientes.clientes_list', 
+                                            pagina=pagina-1, 
+                                            status=status_filter, 
+                                            ordenacao=ordenacao, 
+                                            pesquisa=pesquisa) }}" 
+                                           aria-label="{{ _('Página anterior') }}">
+                                            <i class="bi bi-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">
+                                            <i class="bi bi-chevron-left"></i>
+                                        </span>
+                                    </li>
+                                    {% endif %}
+                                    
+                                    <!-- Páginas -->
+                                    {% set inicio_pagina = [1, pagina - 2]|max %}
+                                    {% set fim_pagina = [total_paginas, pagina + 2]|min %}
+                                    
+                                    {% if inicio_pagina > 1 %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('clientes.clientes_list', 
+                                            pagina=1, 
+                                            status=status_filter, 
+                                            ordenacao=ordenacao, 
+                                            pesquisa=pesquisa) }}">1</a>
+                                    </li>
+                                    {% if inicio_pagina > 2 %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                    {% endif %}
+                                    {% endif %}
+                                    
+                                    {% for p in range(inicio_pagina, fim_pagina + 1) %}
+                                    <li class="page-item {% if p == pagina %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('clientes.clientes_list', 
+                                            pagina=p, 
+                                            status=status_filter, 
+                                            ordenacao=ordenacao, 
+                                            pesquisa=pesquisa) }}">{{ p }}</a>
+                                    </li>
+                                    {% endfor %}
+                                    
+                                    {% if fim_pagina < total_paginas %}
+                                    {% if fim_pagina < total_paginas - 1 %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                    {% endif %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('clientes.clientes_list', 
+                                            pagina=total_paginas, 
+                                            status=status_filter, 
+                                            ordenacao=ordenacao, 
+                                            pesquisa=pesquisa) }}">{{ total_paginas }}</a>
+                                    </li>
+                                    {% endif %}
+                                    
+                                    <!-- Página seguinte -->
+                                    {% if pagina < total_paginas %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('clientes.clientes_list', 
+                                            pagina=pagina+1, 
+                                            status=status_filter, 
+                                            ordenacao=ordenacao, 
+                                            pesquisa=pesquisa) }}" 
+                                           aria-label="{{ _('Próxima página') }}">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </span>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
+<!-- Modal de Novo Cliente -->
+<div class="modal fade" id="modalNovoCliente" tabindex="-1" aria-labelledby="modalNovoClienteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-white border-0 p-4">
+                <h5 class="modal-title fw-bold text-dark" id="modalNovoClienteLabel">
+                    <i class="bi bi-person-plus me-2"></i>{{ _('Novo Cliente') }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="formNovoCliente" method="POST" action="{{ url_for('clientes.clientes_salvar') }}">
+                    <!-- Informações Básicas (Obrigatórias) -->
+                    <h6 class="fw-bold text-dark mb-3">{{ _('Informações Básicas') }} *</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="novo_nome" class="form-label">{{ _('Nome Completo') }} *</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_nome" name="nome" 
+                                   placeholder="{{ _('Ex: João Silva') }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="novo_telefone" class="form-label">{{ _('Telefone') }} *</label>
+                            <input type="tel" class="form-control form-control-lg" id="novo_telefone" name="telefone" 
+                                   placeholder="{{ _('Ex: (11) 99999-9999') }}" required>
+                        </div>
+                        <div class="col-md-4">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label for="novo_email" class="form-label">{{ _('E-mail') }} *</label>
+                            <input type="email" class="form-control form-control-lg" id="novo_email" name="email" 
+                                   placeholder="{{ _('Ex: joao@email.com') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="novo_data_nascimento" class="form-label">{{ _('Data de Nascimento') }} *</label>
+                            <input type="date" class="form-control form-control-lg" id="novo_data_nascimento" name="data_nascimento" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Status -->
+                    <h6 class="fw-bold text-dark mb-3 mt-4">{{ _('Status') }}</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="novo_status_crm" class="form-label">{{ _('Status') }} *</label>
+                            <select class="form-select form-control-lg" id="novo_status_crm" name="status_crm" required>
+                                <option value="potencial">{{ _('Potencial') }}</option>
+                                <option value="ativo">{{ _('Ativo') }}</option>
+                                <option value="inativo">{{ _('Inativo') }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="novo_fonte_origem" class="form-label">{{ _('Fonte de Origem') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_fonte_origem" name="fonte_origem" 
+                                   placeholder="{{ _('Ex: Indicação, Site, Redes Sociais') }}">
+                        </div>
+                    </div>
+                    
+                    <!-- Informações Profissionais -->
+                    <h6 class="fw-bold text-dark mb-3 mt-4">{{ _('Informações Profissionais') }}</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="novo_empresa" class="form-label">{{ _('Empresa') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_empresa" name="empresa" 
+                                   placeholder="{{ _('Ex: Empresa ABC Ltda') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="novo_cargo" class="form-label">{{ _('Cargo') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_cargo" name="cargo" 
+                                   placeholder="{{ _('Ex: Gerente de Vendas') }}">
+                        </div>
+                    </div>
+                    
+                    <!-- Endereço -->
+                    <h6 class="fw-bold text-dark mb-3 mt-4">{{ _('Endereço') }}</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="novo_cep" class="form-label">{{ _('CEP') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_cep" name="cep" 
+                                   placeholder="{{ _('Ex: 01234-567') }}" maxlength="9" onblur="buscarCEP()">
+                            <small class="text-muted">{{ _('Digite o CEP para preenchimento automático') }}</small>
+                        </div>
+                        <div class="col-md-8">
+                            <label for="novo_logradouro" class="form-label">{{ _('Logradouro') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_logradouro" name="logradouro" 
+                                   placeholder="{{ _('Ex: Rua das Flores') }}" readonly>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-4">
+                            <label for="novo_numero" class="form-label">{{ _('Número') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_numero" name="numero" 
+                                   placeholder="{{ _('Ex: 123') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="novo_complemento" class="form-label">{{ _('Complemento') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_complemento" name="complemento" 
+                                   placeholder="{{ _('Ex: Apto 45') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="novo_bairro" class="form-label">{{ _('Bairro') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_bairro" name="bairro" 
+                                   placeholder="{{ _('Ex: Centro') }}" readonly>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label for="novo_cidade" class="form-label">{{ _('Cidade') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_cidade" name="cidade" 
+                                   placeholder="{{ _('Ex: São Paulo') }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="novo_estado" class="form-label">{{ _('Estado') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="novo_estado" name="estado" 
+                                   placeholder="{{ _('Ex: SP') }}" maxlength="2" readonly>
+                        </div>
+                    </div>
+                    
+                    <!-- Observações -->
+                    <h6 class="fw-bold text-dark mb-3 mt-4">{{ _('Observações') }}</h6>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <textarea class="form-control" id="novo_observacoes" name="observacoes" rows="3" 
+                                      placeholder="{{ _('Informações adicionais sobre o cliente...') }}"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light border-0 p-4">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>{{ _('Cancelar') }}
+                </button>
+                <button type="button" class="btn btn-primary" onclick="salvarNovoCliente()">
+                    <i class="bi bi-check-circle me-1"></i>{{ _('Salvar Cliente') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Edição de Cliente -->
+<div class="modal fade" id="modalEditarCliente" tabindex="-1" aria-labelledby="modalEditarClienteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-white border-0 p-4">
+                <h5 class="modal-title fw-bold text-dark" id="modalEditarClienteLabel">
+                    <i class="bi bi-pencil-square me-2"></i>{{ _('Editar Cliente') }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="formEditarCliente" method="POST">
+                    <!-- Informações Básicas (Obrigatórias) -->
+                    <h6 class="fw-bold text-dark mb-3">{{ _('Informações Básicas') }} *</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="edit_nome" class="form-label">{{ _('Nome Completo') }} *</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_nome" name="nome" 
+                                   placeholder="{{ _('Ex: João Silva') }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="edit_telefone" class="form-label">{{ _('Telefone') }} *</label>
+                            <input type="tel" class="form-control form-control-lg" id="edit_telefone" name="telefone" 
+                                   placeholder="{{ _('Ex: (11) 99999-9999') }}" required>
+                        </div>
+                        <div class="col-md-4">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label for="edit_email" class="form-label">{{ _('E-mail') }} *</label>
+                            <input type="email" class="form-control form-control-lg" id="edit_email" name="email" 
+                                   placeholder="{{ _('Ex: joao@email.com') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_data_nascimento" class="form-label">{{ _('Data de Nascimento') }} *</label>
+                            <input type="date" class="form-control form-control-lg" id="edit_data_nascimento" name="data_nascimento" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Status -->
+                    <h6 class="fw-bold text-dark mb-3 mt-4">{{ _('Status') }}</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="edit_status_crm" class="form-label">{{ _('Status') }} *</label>
+                            <select class="form-select form-control-lg" id="edit_status_crm" name="status_crm" required>
+                                <option value="potencial">{{ _('Potencial') }}</option>
+                                <option value="ativo">{{ _('Ativo') }}</option>
+                                <option value="inativo">{{ _('Inativo') }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_fonte_origem" class="form-label">{{ _('Fonte de Origem') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_fonte_origem" name="fonte_origem" 
+                                   placeholder="{{ _('Ex: Indicação, Site, Redes Sociais') }}">
+                        </div>
+                    </div>
+                    
+                    <!-- Informações Profissionais -->
+                    <h6 class="fw-bold text-dark mb-3 mt-4">{{ _('Informações Profissionais') }}</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="edit_empresa" class="form-label">{{ _('Empresa') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_empresa" name="empresa" 
+                                   placeholder="{{ _('Ex: Empresa ABC') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_cargo" class="form-label">{{ _('Cargo') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_cargo" name="cargo" 
+                                   placeholder="{{ _('Ex: Gerente') }}">
+                        </div>
+                    </div>
+                    
+                    <!-- Endereço -->
+                    <h6 class="fw-bold text-dark mb-3 mt-4">{{ _('Endereço') }}</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="edit_cep" class="form-label">{{ _('CEP') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_cep" name="cep" 
+                                   placeholder="{{ _('00000-000') }}" onblur="buscarCEP()">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_logradouro" class="form-label">{{ _('Logradouro') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_logradouro" name="logradouro" 
+                                   placeholder="{{ _('Rua, Avenida...') }}" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="edit_numero" class="form-label">{{ _('Número') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_numero" name="numero" 
+                                   placeholder="{{ _('123') }}">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-4">
+                            <label for="edit_complemento" class="form-label">{{ _('Complemento') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_complemento" name="complemento" 
+                                   placeholder="{{ _('Apto, Sala...') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="edit_bairro" class="form-label">{{ _('Bairro') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_bairro" name="bairro" 
+                                   placeholder="{{ _('Centro') }}" readonly>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="edit_cidade" class="form-label">{{ _('Cidade') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_cidade" name="cidade" 
+                                   placeholder="{{ _('São Paulo') }}" readonly>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="edit_estado" class="form-label">{{ _('Estado') }}</label>
+                            <input type="text" class="form-control form-control-lg" id="edit_estado" name="estado" 
+                                   placeholder="{{ _('SP') }}" readonly>
+                        </div>
+                    </div>
+                    
+                    <!-- Observações -->
+                    <h6 class="fw-bold text-dark mb-3 mt-4">{{ _('Observações') }}</h6>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="edit_observacoes" class="form-label">{{ _('Observações') }}</label>
+                            <textarea class="form-control" id="edit_observacoes" name="observacoes" rows="3" 
+                                      placeholder="{{ _('Informações adicionais sobre o cliente...') }}"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light border-0 p-4">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>{{ _('Cancelar') }}
+                </button>
+                <button type="button" class="btn btn-warning" onclick="salvarEdicao()">
+                    <i class="bi bi-check-circle me-1"></i>{{ _('Salvar Alterações') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function abrirModalEdicao(id, nome, telefone, email, dataNascimento, statusCrm, fonteOrigem, empresa, cargo, cep, logradouro, numero, complemento, bairro, cidade, estado, observacoes) {
+    // Preencher os campos do modal
+    document.getElementById('edit_nome').value = nome;
+    document.getElementById('edit_telefone').value = telefone;
+    document.getElementById('edit_email').value = email;
+    document.getElementById('edit_data_nascimento').value = dataNascimento;
+    document.getElementById('edit_status_crm').value = statusCrm;
+    document.getElementById('edit_fonte_origem').value = fonteOrigem;
+    document.getElementById('edit_empresa').value = empresa;
+    document.getElementById('edit_cargo').value = cargo;
+    document.getElementById('edit_cep').value = cep;
+    document.getElementById('edit_logradouro').value = logradouro;
+    document.getElementById('edit_numero').value = numero;
+    document.getElementById('edit_complemento').value = complemento;
+    document.getElementById('edit_bairro').value = bairro;
+    document.getElementById('edit_cidade').value = cidade;
+    document.getElementById('edit_estado').value = estado;
+    document.getElementById('edit_observacoes').value = observacoes;
+    
+    // Definir a action do form
+    document.getElementById('formEditarCliente').action = '{{ url_for("clientes.clientes_editar", id=0) }}'.replace('0', id);
+    
+    // Mostrar o modal
+    var modal = new bootstrap.Modal(document.getElementById('modalEditarCliente'));
+    modal.show();
+}
+
+function salvarEdicao() {
+    document.getElementById('formEditarCliente').submit();
+}
+
+function salvarNovoCliente() {
+    document.getElementById('formNovoCliente').submit();
+}
+
+function enviarConfirmacoes() {
+    // Implementar envio de confirmações por WhatsApp
+    alert('{{ _("Funcionalidade de envio de confirmações será implementada em breve!") }}');
+}
+
+// Funções para filtros e ordenação
+function filtrarClientes() {
+    const statusSelect = document.querySelector('select[onchange="filtrarClientes()"]');
+    const status = statusSelect.value;
+    const url = new URL(window.location);
+    url.searchParams.set('status', status);
+    url.searchParams.set('pagina', '1'); // Voltar para primeira página
+    
+    // Salvar posição atual do scroll
+    sessionStorage.setItem('scrollPosition', window.pageYOffset);
+    window.location.href = url.toString();
+}
+
+function ordenarClientes() {
+    const ordenacaoSelect = document.querySelector('select[onchange="ordenarClientes()"]');
+    const ordenacao = ordenacaoSelect.value;
+    const url = new URL(window.location);
+    url.searchParams.set('ordenacao', ordenacao);
+    url.searchParams.set('pagina', '1'); // Voltar para primeira página
+    
+    // Salvar posição atual do scroll
+    sessionStorage.setItem('scrollPosition', window.pageYOffset);
+    window.location.href = url.toString();
+}
+
+function pesquisarClientes() {
+    const pesquisa = document.getElementById('campoPesquisa').value;
+    const url = new URL(window.location);
+    if (pesquisa.trim()) {
+        url.searchParams.set('pesquisa', pesquisa.trim());
+    } else {
+        url.searchParams.delete('pesquisa');
+    }
+    url.searchParams.set('pagina', '1'); // Voltar para primeira página
+    
+    // Salvar posição atual do scroll
+    sessionStorage.setItem('scrollPosition', window.pageYOffset);
+    window.location.href = url.toString();
+}
+
+// Restaurar posição do scroll após carregamento da página
+document.addEventListener('DOMContentLoaded', function() {
+    const scrollPosition = sessionStorage.getItem('scrollPosition');
+    if (scrollPosition) {
+        window.scrollTo(0, parseInt(scrollPosition));
+        sessionStorage.removeItem('scrollPosition');
+    }
+});
+
+// Função para busca automática de CEP
+function buscarCEP() {
+    const cep = document.getElementById('novo_cep').value.replace(/\D/g, '');
+    
+    if (cep.length === 8) {
+        // Mostrar loading
+        const cepInput = document.getElementById('novo_cep');
+        cepInput.disabled = true;
+        cepInput.value = cep.replace(/(\d{5})(\d{3})/, '$1-$2');
+        
+        // Buscar CEP na API ViaCEP
+        fetch(`https://viacep.com.br/ws/${cep}/json/`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.erro) {
+                    // Preencher campos automaticamente
+                    document.getElementById('novo_logradouro').value = data.logradouro || '';
+                    document.getElementById('novo_bairro').value = data.bairro || '';
+                    document.getElementById('novo_cidade').value = data.localidade || '';
+                    document.getElementById('novo_estado').value = data.uf || '';
+                    
+                    // Focar no campo número
+                    document.getElementById('novo_numero').focus();
+                } else {
+                    alert('{{ _("CEP não encontrado!") }}');
+                    limparCamposEndereco();
+                }
+            })
+            .catch(error => {
+                console.error('Erro ao buscar CEP:', error);
+                alert('{{ _("Erro ao buscar CEP. Tente novamente.") }}');
+                limparCamposEndereco();
+            })
+            .finally(() => {
+                cepInput.disabled = false;
+            });
+    } else if (cep.length > 0) {
+        alert('{{ _("CEP deve ter 8 dígitos!") }}');
+        limparCamposEndereco();
+    }
+}
+
+// Função para limpar campos de endereço
+function limparCamposEndereco() {
+    document.getElementById('novo_logradouro').value = '';
+    document.getElementById('novo_bairro').value = '';
+    document.getElementById('novo_cidade').value = '';
+    document.getElementById('novo_estado').value = '';
+}
+
+// Máscara para CEP
+document.addEventListener('DOMContentLoaded', function() {
+    const cepInput = document.getElementById('novo_cep');
+    if (cepInput) {
+        cepInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 5) {
+                value = value.replace(/(\d{5})(\d{3})/, '$1-$2');
+            }
+            e.target.value = value;
+        });
+    }
+});
+
+// Gráfico de Pizza dos Clientes
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('clientesChart').getContext('2d');
+    const clientesChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                '{{ _("Clientes Efetivos") }}',
+                '{{ _("Cancelaram") }}',
+                '{{ _("Agendados") }}',
+                '{{ _("Pendentes") }}'
+            ],
+            datasets: [{
+                data: [
+                    {{ dashboard_data.clientes_efetivos }},
+                    {{ dashboard_data.clientes_cancelaram }},
+                    {{ dashboard_data.clientes_agendados }},
+                    {{ dashboard_data.clientes_pendentes }}
+                ],
+                backgroundColor: [
+                    '#198754', // Verde para efetivos
+                    '#dc3545', // Vermelho para cancelaram
+                    '#0dcaf0', // Azul para agendados
+                    '#ffc107'  // Amarelo para pendentes
+                ],
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((context.parsed / total) * 100).toFixed(1);
+                            return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
 {% endblock %}
 

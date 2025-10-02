@@ -1,204 +1,120 @@
 {% extends "base.html" %}
 
-{% block title %}Agenda - CRM ERP MVP{% endblock %}
+{% block title %}{{ _('Agenda') }} - Flowy{% endblock %}
 
 {% block content %}
-<div class="row">
+{% from 'partials/cards.html' import metric_card %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
     <div class="col-12">
-        <h1 class="mb-4">
-            <i class="bi bi-calendar"></i> Agenda
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="page-title">
+                    <i class="bi bi-calendar me-2"></i>{{ _('Agenda') }}
         </h1>
-    </div>
+                <div class="d-flex gap-2"></div>
+            </div>
+        </div>
 </div>
 
-<!-- 1) Formulário de Novo Compromisso -->
+    <!-- Cards de Resumo da Agenda -->
+    <div class="row mb-4">
+        <!-- Pendentes de Confirmação -->
+        <div class="col-lg-4 col-md-6 mb-3">{{ metric_card('bi-clock', 'warning', _('Pendentes de Confirmação'), agendamentos_pendentes) }}</div>
+
+        <!-- Agendamentos Confirmados (antes: Serviços Agendados) -->
+        <div class="col-lg-4 col-md-6 mb-3">{{ metric_card('bi-check2', 'primary', _('Agendamentos Confirmados'), agendamentos_confirmados, _('No mês atual')) }}</div>
+
+        <!-- Serviços Concluídos -->
+        <div class="col-lg-4 col-md-6 mb-3">{{ metric_card('bi-check-circle', 'success', _('Serviços Concluídos'), agendamentos_concluidos, _('No mês atual')) }}</div>
+    </div>
+
+    <!-- Botão Novo Agendamento -->
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="card-title mb-0">
-                    <i class="bi bi-plus-circle"></i> Novo Compromisso
-                </h5>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="{{ url_for('agenda_bp.agenda_salvar') }}">
-                    <div class="row">
-                        <div class="col-md-3 mb-3">
-                            <label for="cliente_id" class="form-label">Cliente *</label>
-                            <select class="form-select" id="cliente_id" name="cliente_id" required>
-                                <option value="">Selecione um cliente</option>
-                                {% for c in clientes %}
-                                <option value="{{ c.id }}">{{ c.nome }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-3 mb-3">
-                            <label for="servico_id" class="form-label">Serviço *</label>
-                            {% if servicos %}
-                            <select class="form-select" id="servico_id" name="servico_id" required>
-                                <option value="">Selecione um serviço</option>
-                                {% for s in servicos %}
-                                <option value="{{ s.id }}">{{ s.nome }}</option>
-                                {% endfor %}
-                            </select>
-                            {% else %}
-                            <input type="text" class="form-control" id="servico_id" name="servico_id" placeholder="ID do Serviço" required>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-2 mb-3">
-                            <label for="data" class="form-label">Data *</label>
-                            <input type="date" class="form-control" id="data" name="data" required>
-                        </div>
-                        <div class="col-md-2 mb-3">
-                            <label for="hora" class="form-label">Hora *</label>
-                            <input type="time" class="form-control" id="hora" name="hora" required>
-                        </div>
-                        <div class="col-md-2 mb-3">
-                            <label for="duracao_min" class="form-label">Duração (min)</label>
-                            <input type="number" class="form-control" id="duracao_min" name="duracao_min" placeholder="60" min="1">
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-3 mb-3">
-                            <label for="status" class="form-label">Status</label>
-                            <select class="form-select" id="status" name="status">
-                                <option value="pendente">Pendente</option>
-                                <option value="confirmado">Confirmado</option>
-                                <option value="concluido">Concluído</option>
-                            </select>
-                        </div>
-                        <div class="col-md-7 mb-3">
-                            <label for="observacoes" class="form-label">Observações</label>
-                            <input type="text" class="form-control" id="observacoes" name="observacoes" placeholder="Observações adicionais...">
-                        </div>
-                        <div class="col-md-2 mb-3 d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="bi bi-check-circle"></i> Salvar
+            <div class="d-flex justify-content-center gap-3">
+                <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#modalNovoAgendamento">
+                    <i class="bi bi-plus-circle me-1"></i>{{ _('Novo Agendamento') }}
                             </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
+                <a class="btn btn-warning btn-lg" href="#compromissos">
+                    <i class="bi bi-list-check me-1"></i>{{ _('Ver compromissos') }}
+                </a>
         </div>
     </div>
 </div>
 
-<!-- 2) Calendário FullCalendar -->
+    <!-- Calendário FullCalendar -->
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="card-title mb-0">
-                    <i class="bi bi-calendar-event"></i> Calendário
-                </h5>
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 p-4">
+                    <h5 class="card-title">
+                        <i class="bi bi-calendar-event me-2"></i>{{ _('Calendário') }}
+                    </h5>
             </div>
-            <div class="card-body">
+                <div class="card-body p-4">
                 <div id="calendar"></div>
-            </div>
+                </div>
         </div>
     </div>
 </div>
 
-<!-- 3) Tabela de Eventos com Lembretes -->
-<div class="row">
+    <!-- Tabela de Eventos com Lembretes -->
+<div class="row" id="compromissos">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="card-title mb-0">
-                    <i class="bi bi-list"></i> Compromissos e Lembretes
-                </h5>
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 p-4">
+                    <h5 class="card-title">
+                        <i class="bi bi-list-ul me-2"></i>{{ _('Agendamentos') }}
+                    </h5>
+                    <form method="get" class="mt-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="text-muted">{{ _('Filtrar status') }}</label>
+                            <select class="form-select form-select-sm" name="status" style="max-width: 220px;" onchange="submitStatusFilter(this.form)">
+                                <option value="" {% if not status_filter %}selected{% endif %}>{{ _('Todos') }}</option>
+                                <option value="pendente" {% if status_filter=='pendente' %}selected{% endif %}>{{ _('Pendente') }}</option>
+                                <option value="confirmado" {% if status_filter=='confirmado' %}selected{% endif %}>{{ _('Confirmado') }}</option>
+                                <option value="concluido" {% if status_filter=='concluido' %}selected{% endif %}>{{ _('Concluído') }}</option>
+                            </select>
+                        </div>
+                    </form>
             </div>
             <div class="card-body p-0">
                 {% if eventos_detalhados %}
-                <div class="table-responsive">
+                <div class="table-responsive" id="agenda-table-container">
                     <table class="table table-hover mb-0">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Cliente</th>
-                                <th>Serviço</th>
-                                <th>Início</th>
-                                <th>Status</th>
-                                <th>Observações</th>
-                                <th>Lembretes</th>
-                                <th>Ações</th>
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-0 px-4 py-3">{{ _('Cliente') }}</th>
+                                        <th class="border-0 px-4 py-3">{{ _('Serviço') }}</th>
+                                        <th class="border-0 px-4 py-3">{{ _('Data e Hora') }}</th>
+                                        <th class="border-0 px-4 py-3">{{ _('Status') }}</th>
+                                        <th class="border-0 px-4 py-3">{{ _('Observações') }}</th>
+                                        <th class="border-0 px-4 py-3 text-center">{{ _('Lembretes') }}</th>
+                                        <th class="border-0 px-4 py-3 text-center">{{ _('Ações') }}</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            {% for evento in eventos_detalhados %}
-                            <tr>
-                                <td>
-                                    <strong>{{ evento.cliente_nome }}</strong>
-                                </td>
-                                <td>
-                                    {{ evento.servico_nome }}
-                                </td>
-                                <td>
-                                    <strong>{{ evento.data_hora_formatada }}</strong>
-                                </td>
-                                <td>
-                                    {% if evento.status == 'pendente' %}
-                                        <span class="badge bg-warning text-dark">Pendente</span>
-                                    {% elif evento.status == 'confirmado' %}
-                                        <span class="badge bg-primary">Confirmado</span>
-                                    {% elif evento.status == 'concluido' %}
-                                        <span class="badge bg-success">Concluído</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if evento.observacoes %}
-                                        <span class="text-truncate d-inline-block" style="max-width: 150px;" title="{{ evento.observacoes }}">
-                                            {{ evento.observacoes }}
-                                        </span>
-                                    {% else %}
-                                        <span class="text-muted">-</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <div class="btn-group" role="group">
-                                        <!-- WhatsApp -->
-                                        {% if evento.cliente_telefone_so_numeros %}
-                                            <a href="https://api.whatsapp.com/send?phone=55{{ evento.cliente_telefone_so_numeros }}&text=Olá%20{{ evento.cliente_nome|urlencode }}%2C%20seu%20horário%20está%20marcado%20para%20{{ evento.data_hora_formatada|urlencode }}." 
-                                               class="btn btn-success btn-sm" target="_blank" title="Enviar WhatsApp">
-                                                <i class="bi bi-whatsapp"></i>
-                                            </a>
-                                        {% else %}
-                                            <button class="btn btn-success btn-sm" disabled title="Cliente sem telefone">
-                                                <i class="bi bi-whatsapp"></i>
-                                            </button>
-                                        {% endif %}
-                                        
-                                        <!-- Email -->
-                                        {% if evento.cliente_email %}
-                                            <a href="mailto:{{ evento.cliente_email }}?subject=Lembrete%20de%20consulta&body=Olá%20{{ evento.cliente_nome|urlencode }}%2C%20lembrete%20do%20seu%20horário%20{{ evento.data_hora_formatada|urlencode }}." 
-                                               class="btn btn-info btn-sm" title="Enviar Email">
-                                                <i class="bi bi-envelope"></i>
-                                            </a>
-                                        {% else %}
-                                            <button class="btn btn-info btn-sm" disabled title="Cliente sem email">
-                                                <i class="bi bi-envelope"></i>
-                                            </button>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                                <td>
-                                    <form method="post" action="{{ url_for('agenda_bp.agenda_deletar', id=evento.id) }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja deletar este compromisso?')">
-                                        <button type="submit" class="btn btn-danger btn-sm" title="Deletar Compromisso">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                            {% endfor %}
+                        <tbody id="agenda-table-body">
+                            {% include 'partials/agenda_table_rows.html' %}
                         </tbody>
                     </table>
                 </div>
                 {% else %}
                 <div class="text-center py-5">
+                            <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                                 style="width: 80px; height: 80px;">
+                                <i class="bi bi-calendar-x display-4 text-muted"></i>
+                            </div>
+                            <div class="empty-state">
+                                <div class="icon">
                     <i class="bi bi-calendar-x display-4 text-muted"></i>
-                    <h5 class="mt-3 text-muted">Nenhum compromisso agendado</h5>
-                    <p class="text-muted">Crie seu primeiro compromisso usando o formulário acima!</p>
+                                </div>
+                                <h5>{{ _('Nenhum compromisso agendado') }}</h5>
+                                <p>{{ _('Crie seu primeiro compromisso usando o formulário acima!') }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
-                {% endif %}
             </div>
         </div>
     </div>
@@ -208,59 +124,443 @@
 <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css' rel='stylesheet' />
 <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
 <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales/pt-br.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales/en-gb.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales/es.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales/fr.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales/de.global.min.js'></script>
 
 <script>
+function confirmDeleteAgenda() {
+    var msg = "{{ _('Tem certeza que deseja deletar este compromisso?') }}";
+    return confirm(msg);
+}
+function submitStatusFilter(form) {
+    try { sessionStorage.setItem('scrollYBeforeFilter', String(window.scrollY || window.pageYOffset || 0)); } catch(e) {}
+    // AJAX submit para não recarregar a página
+    var select = form.querySelector('select[name="status"]');
+    var status = select ? select.value : '';
+    var container = document.getElementById('agenda-table-container');
+    if (container) {
+        var h = container.offsetHeight || 0;
+        if (h > 0) { container.style.minHeight = h + 'px'; }
+    }
+    var url = new URL("{{ url_for('agenda_bp.agenda_rows') }}", window.location.origin);
+    if (status) url.searchParams.set('status', status);
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(res => res.text())
+      .then(html => {
+        var tbody = document.getElementById('agenda-table-body');
+        if (tbody) tbody.innerHTML = html;
+        try { sessionStorage.removeItem('scrollYBeforeFilter'); } catch(e) {}
+        // Se voltar para "Todos", libera a min-height para permitir crescer novamente
+        if (container && !status) { container.style.minHeight = ''; }
+      });
+}
+function atualizarStatus(id, status) {
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `{{ url_for('agenda_bp.agenda_status', id=0, status='__STATUS__') }}`
+        .replace('/0/', '/' + id + '/')
+        .replace('__STATUS__', status);
+    document.body.appendChild(form);
+    form.submit();
+}
+function deletarAgendamento(id) {
+    if (!confirmDeleteAgenda()) return;
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `{{ url_for('agenda_bp.agenda_deletar', id=0) }}`.replace('/0', '/' + id);
+    document.body.appendChild(form);
+    form.submit();
+}
 document.addEventListener('DOMContentLoaded', function() {
     var calendarEl = document.getElementById('calendar');
+    // Restaurar scroll após trocar o filtro de status (após layout completo)
+    try { history.scrollRestoration = 'manual'; } catch(e) {}
+    try {
+        var y = sessionStorage.getItem('scrollYBeforeFilter');
+        if (y !== null) {
+            var ypos = parseInt(y, 10) || 0;
+            var attempts = 0;
+            var restore = function() {
+                window.scrollTo(0, ypos);
+                attempts++;
+                if (attempts < 3) {
+                    setTimeout(restore, 150);
+                } else {
+                    try { sessionStorage.removeItem('scrollYBeforeFilter'); } catch(e) {}
+                }
+            };
+            window.addEventListener('load', restore);
+        }
+    } catch(e) {}
+
+    // Função local, tem acesso à instância do calendário
+    const adjustTimeGridRangeFromEvents = function(events) {
+        if (!['timeGridWeek','timeGridDay'].includes(calendar.view.type)) return;
+        if (!events || !events.length) {
+            // Sem eventos: linha curta
+            calendar.setOption('slotMinTime', '12:00:00');
+            calendar.setOption('slotMaxTime', '12:10:00');
+            return;
+        }
+        var mins = [];
+        var maxs = [];
+        events.forEach(function(ev) {
+            try {
+                var s = new Date(ev.start);
+                var e = ev.end ? new Date(ev.end) : new Date(ev.start);
+                var sh = s.getHours() + s.getMinutes()/60;
+                var eh = e.getHours() + e.getMinutes()/60;
+                mins.push(sh);
+                maxs.push(eh);
+            } catch (e) {}
+        });
+        if (mins.length === 0) {
+            calendar.setOption('slotMinTime', '12:00:00');
+            calendar.setOption('slotMaxTime', '12:10:00');
+            return;
+        }
+        var minH = Math.max(0, Math.floor(Math.min.apply(null, mins)));
+        var maxH = Math.min(24, Math.ceil(Math.max.apply(null, maxs)));
+        if (maxH <= minH) { maxH = Math.min(24, minH + 1); }
+        var minStr = String(minH).padStart(2,'0') + ':00:00';
+        var maxStr = String(maxH).padStart(2,'0') + ':00:00';
+        calendar.setOption('slotMinTime', minStr);
+        calendar.setOption('slotMaxTime', maxStr);
+    };
+
+    var lastEvents = [];
+    var hasRangeEvents = false;
     var calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'timeGridWeek',
+        initialView: 'dayGridMonth',
         headerToolbar: {
             left: 'prev,next today',
             center: 'title',
             right: 'dayGridMonth,timeGridWeek,timeGridDay'
         },
-        locale: 'pt-br',
+        locale: '{{ fc_locale }}',
         timeZone: 'America/Sao_Paulo',
         slotMinTime: '07:00:00',
         slotMaxTime: '21:00:00',
         height: 'auto',
+        contentHeight: 'auto',
+        expandRows: false,
+        dayMaxEventRows: true,
+        eventOverlap: true,
+        nowIndicator: true,
+        stickyHeaderDates: true,
+        slotDuration: '00:30:00',
+        allDaySlot: false,
+        slotLabelContent: function(arg) {
+            if (!['timeGridWeek','timeGridDay'].includes(arg.view.type)) return;
+            if (!hasRangeEvents) {
+                // Exibir mensagem no único slot quando não houver eventos
+                return { html: '<span style="font-weight:600;color:#6c757d;">'+ '{{ _("Sem horários agendados") }}' +'</span>' };
+            }
+        },
         events: function(fetchInfo, successCallback, failureCallback) {
             fetch('{{ url_for("agenda_bp.api_agenda") }}')
                 .then(response => response.json())
-                .then(data => successCallback(data))
+                .then(data => {
+                    lastEvents = data || [];
+                    successCallback(lastEvents);
+                    updateTimeGridRangeForCurrentView();
+                })
                 .catch(error => failureCallback(error));
         },
+        datesSet: function() {
+            // Reaplica o ajuste ao trocar entre mês/semana/dia/período
+            updateTimeGridRangeForCurrentView();
+        },
         eventClick: function(info) {
-            var props = info.event.extendedProps;
-            var message = 'Compromisso: ' + info.event.title + '\n';
-            message += 'Início: ' + info.event.start.toLocaleString('pt-BR') + '\n';
-            if (info.event.end) {
-                message += 'Fim: ' + info.event.end.toLocaleString('pt-BR') + '\n';
-            }
-            message += 'Status: ' + props.status + '\n';
-            if (props.observacoes) {
-                message += 'Observações: ' + props.observacoes;
-            }
-            alert(message);
+            var id = info.event.id;
+            var status = (info.event.extendedProps && info.event.extendedProps.status) || '';
+            var menu = document.createElement('div');
+            menu.className = 'dropdown-menu show';
+            menu.style.position = 'absolute';
+            menu.style.zIndex = 2000;
+            var rect = info.el.getBoundingClientRect();
+            menu.style.left = (rect.left + window.scrollX) + 'px';
+            menu.style.top = (rect.bottom + window.scrollY) + 'px';
+            menu.innerHTML = `
+                <button class="dropdown-item" onclick="atualizarStatus(${id}, 'confirmado')">{{ _('Marcar como confirmado') }}</button>
+                <button class="dropdown-item" onclick="atualizarStatus(${id}, 'concluido')">{{ _('Marcar como concluído') }}</button>
+                <div class="dropdown-divider"></div>
+                <button class="dropdown-item text-danger" onclick="deletarAgendamento(${id})">{{ _('Deletar') }}</button>
+            `;
+            document.body.appendChild(menu);
+            var remover = function() { if (menu && menu.parentNode) menu.parentNode.removeChild(menu); document.removeEventListener('click', remover); };
+            setTimeout(function(){ document.addEventListener('click', remover); }, 0);
+        },
+        eventContent: function(arg) {
+            var status = (arg.event.extendedProps && arg.event.extendedProps.status) || '';
+            var icon = 'bi-question';
+            var cls = '';
+            if (status === 'pendente') { icon = 'bi-clock'; cls = 'status-icon status-pendente status-icon-sm'; }
+            else if (status === 'confirmado') { icon = 'bi-check2'; cls = 'status-icon status-confirmado status-icon-sm'; }
+            else if (status === 'concluido') { icon = 'bi-check-circle'; cls = 'status-icon status-concluido status-icon-sm'; }
+
+            var cliente = (arg.event.extendedProps && arg.event.extendedProps.cliente_nome) || '';
+            var servico = (arg.event.extendedProps && arg.event.extendedProps.servico_nome) || '';
+            var title = cliente && servico ? (cliente + ' - ' + servico) : arg.event.title;
+            var html = '<span class="'+cls+'"><i class="bi '+icon+'"></i></span> <span>'+title+'</span>';
+            return { html: html };
         },
         eventDidMount: function(info) {
             // Colorir eventos baseado no status
             var status = info.event.extendedProps.status;
+            var viewType = info.view.type;
             if (status === 'pendente') {
                 info.el.style.backgroundColor = '#ffc107';
-                info.el.style.borderColor = '#ffc107';
+                info.el.style.borderColor = '#e0a800';
                 info.el.style.color = '#000';
             } else if (status === 'confirmado') {
                 info.el.style.backgroundColor = '#0d6efd';
-                info.el.style.borderColor = '#0d6efd';
+                info.el.style.borderColor = '#0b5ed7';
+                if (viewType === 'dayGridMonth') { info.el.style.color = '#fff'; }
             } else if (status === 'concluido') {
                 info.el.style.backgroundColor = '#198754';
-                info.el.style.borderColor = '#198754';
+                info.el.style.borderColor = '#146c43';
+                info.el.style.textDecoration = 'line-through'; // diferenciar visualmente concluídos
             }
+            // Permitir quebra de linha e altura auto para caber todo texto
+            info.el.style.whiteSpace = 'normal';
+            info.el.style.lineHeight = '1.2';
+            info.el.style.padding = '4px 6px';
         }
     });
     calendar.render();
+
+    function updateTimeGridRangeForCurrentView() {
+        if (!['timeGridWeek','timeGridDay'].includes(calendar.view.type)) return;
+        var view = calendar.view;
+        var start = view.currentStart;
+        var end = view.currentEnd;
+        // Filtra eventos que colidem com o range da view
+        var eventsInRange = (lastEvents || []).filter(function(ev){
+            try {
+                var s = new Date(ev.start);
+                var e = ev.end ? new Date(ev.end) : new Date(ev.start);
+                return e > start && s < end;
+            } catch (e) { return false; }
+        });
+        if (eventsInRange.length === 0) {
+            hasRangeEvents = false;
+            calendar.setOption('slotDuration', '00:10:00');
+            calendar.setOption('slotMinTime', '12:00:00');
+            calendar.setOption('slotMaxTime', '12:10:00');
+            calendar.setOption('height', 'auto');
+            calendar.setOption('contentHeight', 'auto');
+            calendar.updateSize();
+            return;
+        }
+        // Calcula min/max hora dos eventos no período
+        var mins = [], maxs = [];
+        eventsInRange.forEach(function(ev){
+            try {
+                var s = new Date(ev.start);
+                var e = ev.end ? new Date(ev.end) : new Date(ev.start);
+                mins.push(s.getHours() + s.getMinutes()/60);
+                maxs.push(e.getHours() + e.getMinutes()/60);
+            } catch (e) {}
+        });
+        if (mins.length === 0) {
+            hasRangeEvents = false;
+            calendar.setOption('slotDuration', '00:10:00');
+            calendar.setOption('slotMinTime', '12:00:00');
+            calendar.setOption('slotMaxTime', '12:10:00');
+            calendar.setOption('height', 'auto');
+            calendar.setOption('contentHeight', 'auto');
+            calendar.updateSize();
+            return;
+        }
+        hasRangeEvents = true;
+        var minH = Math.max(0, Math.floor(Math.min.apply(null, mins)));
+        var maxH = Math.min(24, Math.ceil(Math.max.apply(null, maxs)));
+        if (maxH <= minH) { maxH = Math.min(24, minH + 1); }
+        calendar.setOption('slotDuration', '00:30:00');
+        calendar.setOption('slotMinTime', String(minH).padStart(2,'0') + ':00:00');
+        calendar.setOption('slotMaxTime', String(maxH).padStart(2,'0') + ':00:00');
+        calendar.setOption('height', 'auto');
+        calendar.setOption('contentHeight', 'auto');
+        calendar.updateSize();
+    }
 });
 </script>
 
+<!-- Modal de Novo Agendamento -->
+<div class="modal fade" id="modalNovoAgendamento" tabindex="-1" aria-labelledby="modalNovoAgendamentoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-white border-0 p-4">
+                <h5 class="modal-title fw-bold text-dark" id="modalNovoAgendamentoLabel">
+                    <i class="bi bi-plus-circle me-2"></i>{{ _('Novo Agendamento') }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="formNovoAgendamento" method="POST" action="{{ url_for('agenda_bp.agenda_salvar') }}">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="na_cliente_id" class="form-label">{{ _('Cliente') }} *</label>
+                            <select class="form-select form-control-lg" id="na_cliente_id" name="cliente_id" required>
+                                <option value="">{{ _('Selecione um cliente...') }}</option>
+                                {% for c in clientes %}
+                                <option value="{{ c.id }}">{{ c.nome }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="na_servico_id" class="form-label">{{ _('Serviço') }} *</label>
+                            {% if servicos %}
+                            <select class="form-select form-control-lg" id="na_servico_id" name="servico_id" required>
+                                <option value="">{{ _('Selecione um serviço...') }}</option>
+                                {% for s in servicos %}
+                                <option value="{{ s.id }}">{{ s.nome }}</option>
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <input type="text" class="form-control form-control-lg" id="na_servico_id" name="servico_id" placeholder="ID do Serviço" required>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="na_status" class="form-label">{{ _('Status') }}</label>
+                            <select class="form-select form-control-lg" id="na_status" name="status">
+                                <option value="pendente">{{ _('Pendente') }}</option>
+                                <option value="confirmado">{{ _('Confirmado') }}</option>
+                                <option value="concluido">{{ _('Concluído') }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-4">
+                            <label for="na_data" class="form-label">{{ _('Data') }} *</label>
+                            <input type="date" class="form-control form-control-lg" id="na_data" name="data" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="na_hora" class="form-label">{{ _('Hora') }} *</label>
+                            <input type="time" class="form-control form-control-lg" id="na_hora" name="hora" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="na_duracao" class="form-label">{{ _('Duração (min)') }}</label>
+                            <input type="number" class="form-control form-control-lg" id="na_duracao" name="duracao_min" placeholder="60" min="1">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-12">
+                            <label for="na_observacoes" class="form-label">{{ _('Observações') }}</label>
+                            <input type="text" class="form-control" id="na_observacoes" name="observacoes" placeholder="{{ _('Observações adicionais sobre o compromisso...') }}">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light border-0 p-4">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>{{ _('Cancelar') }}
+                </button>
+                <button type="button" class="btn btn-primary" onclick="salvarNovoAgendamento()">
+                    <i class="bi bi-check-circle me-1"></i>{{ _('Salvar') }}
+                </button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+<script>
+function salvarNovoAgendamento() {
+    const form = document.getElementById('formNovoAgendamento');
+    const cliente = document.getElementById('na_cliente_id');
+    const servico = document.getElementById('na_servico_id');
+    const data = document.getElementById('na_data');
+    const hora = document.getElementById('na_hora');
+
+    // Limpar erros anteriores
+    [cliente, servico, data, hora].forEach(el => el.classList.remove('is-invalid'));
+
+    let ok = true;
+    if (!cliente.value) { cliente.classList.add('is-invalid'); ok = false; }
+    if (!servico.value) { servico.classList.add('is-invalid'); ok = false; }
+    if (!data.value) { data.classList.add('is-invalid'); ok = false; }
+    if (!hora.value) { hora.classList.add('is-invalid'); ok = false; }
+    if (!ok) return;
+
+    form.submit();
+}
+</script>
+
+<style>
+.is-invalid { border-color: #dc3545 !important; }
+/* Agenda - visual mais clean e moderno */
+.fc .fc-toolbar {
+    margin-bottom: 1rem;
+}
+.fc .fc-button {
+    border-radius: 10px;
+    box-shadow: none;
+}
+.fc .fc-daygrid-event,
+.fc .fc-timegrid-event {
+    border-radius: 10px;
+    border: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    padding: 2px 6px;
+}
+.fc .fc-timegrid-event .fc-event-main {
+    white-space: normal;
+}
+.fc .fc-col-header-cell-cushion { font-weight: 600; }
+.status-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+.status-confirmado { background-color: #0d6efd; }
+.status-pendente { background-color: #ffc107; }
+.status-concluido { background-color: #198754; }
+
+.status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: #fff;
+}
+.status-icon i { font-size: 0.9rem; line-height: 1; }
+.status-icon.status-pendente { background-color: #ffc107; }
+.status-icon.status-confirmado { background-color: #0d6efd; }
+.status-icon.status-concluido { background-color: #198754; }
+
+/* Versão menor para dentro dos cards do calendário */
+.status-icon-sm { width: 16px; height: 16px; }
+.status-icon-sm i { font-size: 0.75rem; }
+.fc .fc-daygrid-day-number { font-weight: 600; }
+.fc-theme-standard td, .fc-theme-standard th {
+    border-color: #eef0f2;
+}
+.fc .fc-timegrid-slot { height: 2.2rem; }
+</style>
+
+<script>
+// Reset do formulário ao fechar o modal
+document.addEventListener('DOMContentLoaded', function() {
+    var modalEl = document.getElementById('modalNovoAgendamento');
+    if (!modalEl) return;
+    modalEl.addEventListener('hidden.bs.modal', function () {
+        const form = document.getElementById('formNovoAgendamento');
+        if (form) form.reset();
+        ['na_cliente_id','na_servico_id','na_data','na_hora'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('is-invalid');
+        });
+    });
+});
+
+// (função movida para dentro do bloco DOMContentLoaded para acessar 'calendar')
+</script>
+</script>
 {% endblock %}

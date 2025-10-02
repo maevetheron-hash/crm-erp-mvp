@@ -1,0 +1,72 @@
+<svg width="120" height="40" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradiente de fundo -->
+    <linearGradient id="backgroundGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8f9fa;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e9ecef;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Gradiente do ícone azul -->
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0dcaf0;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0d6efd;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Efeito de brilho -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Fundo com gradiente -->
+  <rect width="120" height="40" fill="url(#backgroundGradient)" rx="8"/>
+  
+  <!-- Ícone do calendário -->
+  <g transform="translate(8, 8)">
+    <!-- Quadrado azul com cantos arredondados -->
+    <rect x="0" y="0" width="24" height="24" rx="4" fill="url(#iconGradient)" filter="url(#glow)"/>
+    
+    <!-- Barra superior do calendário -->
+    <rect x="2" y="4" width="20" height="3" rx="1" fill="white"/>
+    
+    <!-- Grade 3x3 dos dias -->
+    <g fill="white" opacity="0.8">
+      <!-- Linha 1 -->
+      <rect x="4" y="9" width="2" height="2" rx="0.5"/>
+      <rect x="7" y="9" width="2" height="2" rx="0.5"/>
+      <rect x="10" y="9" width="2" height="2" rx="0.5"/>
+      
+      <!-- Linha 2 -->
+      <rect x="4" y="12" width="2" height="2" rx="0.5"/>
+      <rect x="7" y="12" width="2" height="2" rx="0.5"/>
+      <rect x="10" y="12" width="2" height="2" rx="0.5"/>
+      
+      <!-- Linha 3 -->
+      <rect x="4" y="15" width="2" height="2" rx="0.5"/>
+      <rect x="7" y="15" width="2" height="2" rx="0.5"/>
+      <rect x="10" y="15" width="2" height="2" rx="0.5"/>
+    </g>
+    
+    <!-- Check mark no canto superior direito -->
+    <path d="M16 6 L18 8 L20 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="rotate(15 18 7)"/>
+  </g>
+  
+  <!-- Texto "Flowy" -->
+  <text x="40" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+        font-size="18" font-weight="700" fill="#212529" text-shadow="0 1px 2px rgba(0,0,0,0.1)">
+    Flowy
+  </text>
+</svg>
+
+
+
+
+
+
+
+
+

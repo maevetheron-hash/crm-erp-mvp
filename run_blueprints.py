@@ -5,6 +5,12 @@ app = create_app()
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    # Desabilita reloader para evitar múltiplos processos e locks no SQLite
+    app.run(debug=True, use_reloader=False)
+
+
+
+
+
 
 
