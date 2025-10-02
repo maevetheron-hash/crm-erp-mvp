@@ -50,11 +50,27 @@ python -c "import flask, sqlalchemy, flask_login; print('Dependências OK')"
 - ✅ **Exportação de propostas em PDF** - Geração automática de propostas
 - ✅ **Sistema totalmente funcional** - Todas as páginas testadas e funcionando
 
-## Como Executar
+## Como Executar Localmente
 
-1. Instalar dependências: `pip install -r requirements.txt`
-2. Executar aplicação: `python app.py`
-3. Acessar: http://127.0.0.1:5000
+Pré-requisitos: Python 3.10+ recomendado.
+
+1. Instale dependências:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Execute em modo desenvolvimento (Windows recomendado sem auto-reloader):
+   ```bash
+   # Opção A (recomendada no Windows)
+   python test_server.py
+
+   # Opção B
+   python app.py
+   ```
+3. Acesse: `http://127.0.0.1:5000`
+
+Notas:
+- Se estiver em Windows, preferimos `use_reloader=False` (já configurado em `test_server.py`) para evitar processos duplicados.
+- Banco local padrão: SQLite (`database.db`). Em testes automatizados, usamos banco em memória.
 
 ## Solução de Problemas
 
@@ -72,6 +88,28 @@ python -c "import flask, sqlalchemy, flask_login; print('Dependências OK')"
 pip uninstall flask sqlalchemy flask-sqlalchemy flask-login
 pip install -r requirements.txt
 ```
+
+## Testes e CI
+
+### Rodar testes localmente
+```bash
+pytest -q
+```
+
+### GitHub Actions (CI)
+- O repositório inclui um workflow em `.github/workflows/ci.yml` que:
+  - Instala dependências
+  - Executa `pytest`
+- O status do CI pode ser visto na aba "Actions" do GitHub do seu repositório.
+- Para exibir um badge no topo deste README, adicione (ajuste o owner/repo conforme o seu):
+  ```markdown
+  ![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)
+  ```
+
+### Escopo dos smoke tests
+- Verifica páginas públicas (login, registrar)
+- Autenticação: login bem sucedido (302→/dashboard), falha de login, logout (302→/auth/login)
+- Rotas protegidas respondem 302 sem login e 200 com login
 
 ## Controle de Versão
 
