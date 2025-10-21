@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Organização') }} - Flowy{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="page-title mb-4">{{ _('Organização') }}</h1>
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('org.org_salvar') }}">
+                <div class="mb-3">
+                    <label for="org_nome" class="form-label">{{ _('Nome da organização') }}</label>
+                    <input type="text" id="org_nome" name="nome" class="form-control" required value="{{ org.nome if org else '' }}">
+                </div>
+                <button type="submit" class="btn btn-primary">{{ _('Salvar') }}</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+

@@ -1,0 +1,6 @@
+DB=database.db
+ERROR=no such column: duracao_minutos
+----------------------------------------
+DB=instance\database.db
+COLUMNS=['id', 'nome', 'preco', 'descricao', 'duracao_minutos']
+ROWS=[(5, 'Consultoria', 0), (4, 'Treinamento Financeiro', 0), (3, 'Diagnóstico inicial (sessão única + relatório)', 0), (2, 'Sessão de consultoria em grupo (2h)', 0), (1, 'Sessão de consultoria individual (1h)', 0)]

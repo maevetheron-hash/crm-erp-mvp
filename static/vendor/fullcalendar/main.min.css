@@ -1,0 +1,57 @@
+/*! FullCalendar 6.1.10 (minimal local stylesheet to avoid CORS/ORB) */
+/* This is a lightweight placeholder with essential layout rules.
+   For full styles, replace this file with the official main.min.css from FullCalendar 6.1.10. */
+
+:root {
+  --fc-border-color: #dee2e6;
+  --fc-page-bg-color: #fff;
+  --fc-neutral-bg-color: #f8f9fa;
+  --fc-today-bg-color: #fff3cd;
+  --fc-event-bg-color: #0d6efd;
+  --fc-event-border-color: #0d6efd;
+  --fc-event-text-color: #fff;
+}
+
+.fc, .fc * { box-sizing: border-box; }
+.fc { font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif; font-size: 0.875rem; }
+
+/* Toolbar */
+.fc .fc-toolbar { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 0 0 1rem; }
+.fc .fc-toolbar-title { font-weight: 600; }
+.fc .fc-button { appearance: none; border: 1px solid var(--fc-border-color); background: #fff; color: #212529; border-radius: .5rem; padding: .375rem .75rem; cursor: pointer; }
+.fc .fc-button-primary { background-color: #0d6efd; color: #fff; border-color: #0d6efd; }
+.fc .fc-button:disabled { opacity: .6; cursor: default; }
+
+/* Grid */
+.fc .fc-view-harness { position: relative; }
+.fc .fc-scrollgrid { border: 1px solid var(--fc-border-color); border-radius: .75rem; overflow: hidden; }
+.fc .fc-daygrid, .fc .fc-timegrid { background: var(--fc-page-bg-color); }
+.fc .fc-daygrid-day, .fc .fc-timegrid-slot { border: 1px solid var(--fc-border-color); }
+.fc .fc-day-today { background-color: var(--fc-today-bg-color); }
+
+/* Day headers */
+.fc .fc-col-header-cell { background: var(--fc-neutral-bg-color); font-weight: 600; }
+.fc .fc-col-header-cell-cushion { display: block; padding: .5rem; text-decoration: none; color: inherit; }
+
+/* Events */
+.fc .fc-event { border: 0; border-radius: .5rem; padding: .125rem .375rem; background: var(--fc-event-bg-color); color: var(--fc-event-text-color); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.fc .fc-daygrid-event { margin: 2px 4px; }
+.fc .fc-timegrid-event { margin: 2px; }
+.fc .fc-event-time, .fc .fc-event-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Today indicator */
+.fc .fc-now-indicator { border-color: #dc3545; }
+
+/* Popovers (very basic) */
+.fc .fc-popover { border: 1px solid var(--fc-border-color); border-radius: .5rem; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.fc .fc-popover-header { background: var(--fc-neutral-bg-color); font-weight: 600; padding: .5rem .75rem; }
+.fc .fc-popover-body { padding: .5rem .75rem; }
+
+/* TimeGrid slots */
+.fc .fc-timegrid-slot { height: 2.25rem; }
+.fc .fc-timegrid-axis-cushion { padding: .25rem .5rem; color: #6c757d; }
+
+/* Utilities */
+.fc .fc-hidden { display: none !important; }
+
+

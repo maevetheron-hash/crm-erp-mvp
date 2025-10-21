@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Cobrança') }} - Flowy{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="page-title mb-4">{{ _('Assinatura') }}</h1>
+    {% set active = (org and (org.subscription_status or 'inactive') in ['active','trialing']) %}
+
+    {% if active %}
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <h2 class="h5 mb-0">{{ _('Plano Vigente') }}</h2>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if status_is_active %}
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                            <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% endif %}
+                        <div class="text-muted">{{ status_label or (org.subscription_status|capitalize) }}</div>
+                    </div>
+                </div>
+                <div>
+                    <a href="/billing/manage" class="btn btn-outline-secondary">{{ _('Gerenciar Assinatura') }}</a>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-3">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <div class="text-muted small"><i class="bi bi-person"></i> {{ _('Assinante') }}</div>
+                        <div class="fw-semibold">{{ customer_name or org.nome }}</div>
+                        {% if customer_email %}<div class="text-muted small">{{ customer_email }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <div class="text-muted small"><i class="bi bi-cash-coin"></i> {{ _('Valor do plano') }}</div>
+                        <div class="fw-semibold">
+                            {% if plan_amount %}
+                                {{ (plan_amount/100)|round(2) }} {{ (plan_currency or 'brl')|upper }}{% if interval_label %} / {{ interval_label }}{% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <div class="text-muted small"><i class="bi bi-arrow-repeat"></i> {{ _('Renova em') }}</div>
+                        <div class="fw-semibold">{% if renewal_fmt %}{{ renewal_fmt }}{% elif org.current_period_end %}{{ org.current_period_end.strftime('%d/%m/%Y %H:%M') }}{% else %}—{% endif %}</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-3">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <div class="text-muted small"><i class="bi bi-shield-check"></i> {{ _('Status pagamento') }}</div>
+                        <div class="fw-semibold">
+                            {% if payment_status %}
+                                {% set ps = payment_status|lower %}
+                                {% set map = {'paid':'Pago','succeeded':'Pago','open':'Aberta','draft':'Rascunho','uncollectible':'Incoletável','void':'Anulada','processing':'Processando','requires_action':'Ação necessária','requires_payment_method':'Precisa de método de pagamento','canceled':'Cancelado','requires_confirmation':'Aguardando confirmação'} %}
+                                {{ map.get(ps, payment_status) }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-card-checklist me-2 text-primary"></i>
+                        <h3 class="h6 mb-0">{{ _('Detalhes da Assinatura') }}</h3>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="text-muted small">{{ _('Plano') }}</div>
+                            <div class="fw-semibold">{{ display_plan_name or price_nickname or product_name or '—' }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">{{ _('Ciclo') }}</div>
+                            <div class="fw-semibold">{{ interval_label or '—' }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">{{ _('Início do ciclo') }}</div>
+                            <div class="fw-semibold">{{ cycle_anchor_fmt or '—' }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">{{ _('Data da compra') }}</div>
+                            <div class="fw-semibold">{{ start_date_fmt or '—' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-receipt me-2 text-primary"></i>
+                        <h3 class="h6 mb-0">{{ _('Histórico de Pagamentos') }}</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ _('Data') }}</th>
+                                    <th>{{ _('Valor') }}</th>
+                                    <th>{{ _('Status') }}</th>
+                                    <th>{{ _('Fatura') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if invoices and invoices|length > 0 %}
+                                {% for inv in invoices %}
+                                <tr>
+                                    <td>{{ inv.created_fmt or '—' }}</td>
+                                    <td>{{ inv.total_amount|round(2) }} {{ inv.currency }}</td>
+                                    <td>
+                                        {% set s = (inv.status or '')|lower %}
+                                        {% if inv.status_label %}
+                                            {{ inv.status_label }}
+                                        {% elif s in ['paid','open','draft','uncollectible','void'] %}
+                                            {{ {'paid':'Pago','open':'Aberta','draft':'Rascunho','uncollectible':'Incoletável','void':'Anulada'}[s] }}
+                                        {% else %}
+                                            {{ inv.status or '—' }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if inv.hosted_invoice_url %}
+                                        <a href="{{ inv.hosted_invoice_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">{{ _('Abrir') }}</a>
+                                        {% else %}—{% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr><td colspan="4" class="text-muted">{{ _('Sem faturas recentes.') }}</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-12 col-lg-7">
+                    <h2 class="h4 mb-3">{{ _('Assine e libere todos os recursos') }}</h2>
+                    <ul class="mb-4">
+                        <li>{{ _('Agenda e calendário com atualização em tempo real') }}</li>
+                        <li>{{ _('Gestão de clientes e serviços') }}</li>
+                        <li>{{ _('Propostas e financeiro centralizados') }}</li>
+                        <li>{{ _('Suporte multi-tenant e segurança') }}</li>
+                    </ul>
+                    <form method="POST" action="{{ url_for('billing.billing_checkout') }}" class="d-inline" autocomplete="off">
+                        <button type="submit" class="btn btn-primary btn-lg" {% if not price_id %}disabled{% endif %}>{{ _('Assinar Agora') }}</button>
+                    </form>
+                    <a class="btn btn-link" href="{{ url_for('billing.billing_view', refresh=1) }}">{{ _('Verificar Status') }}</a>
+                    {% if config.DEBUG and price_id %}
+                    <div class="text-muted small mt-2">{{ _('PRICE_ID atual') }}: <code>{{ price_id }}</code></div>
+                    {% endif %}
+                    {% if not price_id %}
+                    <div class="text-danger small mt-2">{{ _('Preço Stripe não configurado. Configure STRIPE_PRICE_ID para habilitar o checkout.') }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-12 col-lg-5 mt-4 mt-lg-0">
+                    <div class="p-4 bg-light rounded-4">
+                        <h3 class="h6">{{ _('O que você recebe') }}</h3>
+                        <div class="d-flex gap-3 mt-3">
+                            <div class="flex-fill">
+                                <div class="fw-semibold">{{ _('Produtividade') }}</div>
+                                <div class="text-muted small">{{ _('Fluxos rápidos, menos cliques') }}</div>
+                            </div>
+                            <div class="flex-fill">
+                                <div class="fw-semibold">{{ _('Escalabilidade') }}</div>
+                                <div class="text-muted small">{{ _('Pronto para crescer com você') }}</div>
+                            </div>
+                            <div class="flex-fill">
+                                <div class="fw-semibold">{{ _('Segurança') }}</div>
+                                <div class="text-muted small">{{ _('Dados isolados por organização') }}</div>
+                            </div>
+                        </div>
+                        <hr class="my-3"/>
+                        <h3 class="h6">{{ _('FAQ rápido') }}</h3>
+                        <ul class="text-muted small mb-0">
+                            <li>{{ _('Posso cancelar quando quiser?') }} <span class="text-dark fw-semibold">{{ _('Sim, sem fidelidade.') }}</span></li>
+                            <li>{{ _('Como funciona a renovação?') }} <span class="text-dark fw-semibold">{{ _('Renovação automática por ciclo.') }}</span></li>
+                            <li>{{ _('Recebo nota/fatura?') }} <span class="text-dark fw-semibold">{{ _('Sim, histórico disponível.') }}</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

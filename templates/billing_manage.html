@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Gerenciar Assinatura') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="page-title mb-4">{{ _('Gerenciar Assinatura') }}</h1>
+
+  {% if sub %}
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center gap-2">
+          {% set st = (sub.status or 'inactive') %}
+          {% if st in ['active','trialing'] %}
+            <i class="bi bi-check-circle-fill text-success"></i>
+          {% else %}
+            <i class="bi bi-x-circle-fill text-danger"></i>
+          {% endif %}
+          <div>
+            <h2 class="h6 mb-0">{{ _('Assinatura') }}</h2>
+            <div class="text-muted">{{ st|capitalize }}</div>
+          </div>
+        </div>
+        <div>
+          <form method="POST" action="{{ url_for('billing.billing_cancel') }}" class="d-inline">
+            <button class="btn btn-outline-danger">{{ _('Cancelar ao fim do ciclo') }}</button>
+          </form>
+          <form method="POST" action="{{ url_for('billing.billing_resume') }}" class="d-inline ms-2">
+            <button class="btn btn-outline-primary">{{ _('Retomar') }}</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-6 col-md-3">
+          <div class="p-3 bg-light rounded-3 h-100">
+            <div class="text-muted small">{{ _('ID') }}</div>
+            <div class="fw-semibold">{{ sub.id }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="p-3 bg-light rounded-3 h-100">
+            <div class="text-muted small">{{ _('Renova em') }}</div>
+            <div class="fw-semibold">{% if sub.current_period_end %}{{ (sub.current_period_end|int)|datetime.utcfromtimestamp().strftime('%d/%m/%Y %H:%M') }}{% else %}—{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+      <h2 class="h6 mb-3">{{ _('Forma de Pagamento') }}</h2>
+      {% if payment_methods and payment_methods|length > 0 %}
+      <ul class="list-group list-group-flush">
+        {% for pm in payment_methods %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold">{{ pm.card.brand|upper }} •••• {{ pm.card.last4 }}</div>
+            <div class="text-muted small">Expira {{ pm.card.exp_month }}/{{ pm.card.exp_year }}</div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted">{{ _('Nenhum cartão cadastrado.') }}</p>
+      {% endif %}
+      {% if pk and client_secret %}
+      <hr>
+      <p class="mb-2">{{ _('Adicionar/atualizar cartão') }}</p>
+      <div id="card-element" class="form-control" style="height:auto;padding:12px"></div>
+      <button id="btnSaveCard" class="btn btn-primary mt-3">{{ _('Salvar Cartão') }}</button>
+      <script src="https://js.stripe.com/v3/"></script>
+      <script>
+        const stripe = Stripe("{{ pk }}");
+        const elements = stripe.elements();
+        const card = elements.create('card');
+        card.mount('#card-element');
+        document.getElementById('btnSaveCard').addEventListener('click', async () => {
+          const {setupIntent, error} = await stripe.confirmCardSetup("{{ client_secret }}", {payment_method: {card}});
+          if(error){ alert(error.message); return; }
+          alert('Cartão salvo com sucesso.');
+          window.location.reload();
+        });
+      </script>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

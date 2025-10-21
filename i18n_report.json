@@ -1,0 +1,1146 @@
+{
+  "ui_text": [
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "Potencial",
+      "type": "ui_text",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "Ativo",
+      "type": "ui_text",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "Inativo",
+      "type": "ui_text",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "...",
+      "type": "ui_text",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "...",
+      "type": "ui_text",
+      "where": "html"
+    },
+    {
+      "file": "static\\js\\chart_config.js",
+      "snippet": ")) || 10,\n    sm: parseInt((cssVar(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\chart_config.js",
+      "snippet": ") ||",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\chart_config.js",
+      "snippet": ").toString().replace(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ");\n    const bigint = parseInt(s.length === 3 ? s.split(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ").map(c => c + c).join(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ") : s, 16);\n    return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };\n  }\n\n  function makeVerticalGradient(hex) {\n    const g = ctx.createLinearGradient(0, 0, 0, canvas.height);\n    const { r, g: gg, b } = hexToRgb(hex);\n    g.addColorStop(0, `rgba(${r}, ${gg}, ${b}, 0.35)`);\n    g.addColorStop(1, `rgba(${r}, ${gg}, ${b}, 0.95)`);\n    return g;\n  }\n\n  const baseColors = hasData ? [themeInfo, themeSuccess, themeSecondary] : [",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "];\n  let gradientFills = baseColors.map(c => makeVerticalGradient(c));\n\n  const valueLabelsPlugin = {\n    id:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ",\n    afterDatasetsDraw(chart) {\n      const { ctx } = chart;\n      ctx.save();\n      const meta = chart.getDatasetMeta(0);\n      if (!meta || !meta.data) return;\n      const sum = (chart.data.datasets[0].data || []).reduce((a, b) => a + b, 0) || 1;\n      meta.data.forEach((arc, index) => {\n        const value = chart.data.datasets[0].data[index];\n        if (!value) return;\n        const pct = ((value / sum) * 100).toFixed(0) +",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        const pos = arc.tooltipPosition();\n        ctx.font =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        ctx.fillStyle =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        ctx.textAlign =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        ctx.textBaseline =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        ctx.fillText(pct, pos.x, pos.y);\n      });\n      ctx.restore();\n    }\n  };\n\n  const arcShadow = {\n    id:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ",\n    beforeDatasetDraw(chart, args) {\n      if (args.index !== 0) return;\n      const { ctx } = chart;\n      ctx.save();\n      ctx.shadowColor =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n      ctx.shadowBlur = 10;\n      ctx.shadowOffsetX = 0;\n      ctx.shadowOffsetY = 3;\n    },\n    afterDatasetDraw(chart, args) {\n      if (args.index !== 0) return;\n      chart.ctx.restore();\n    }\n  };\n\n  const emptyLabel = canvas.dataset.emptyLabel ||",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n\n  const chart = new Chart(ctx, {\n    type:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ",\n        borderWidth: 2,\n        hoverOffset: 8,\n        spacing: 2\n      }]\n    },\n    options: {\n      responsive: true,\n      maintainAspectRatio: false,\n      animation: {\n        duration: 900,\n        animateRotate: true,\n        animateScale: true,\n        easing:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "},\n      plugins: {\n        legend: {\n          position:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ",\n          align:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ",\n          labels: {\n            padding: 18,\n            usePointStyle: true,\n            boxWidth: 10,\n            boxHeight: 10\n          }\n        },\n        datalabels: getDatalabelsStyle(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "),\n        tooltip: {\n          callbacks: {\n            label: function(context) {\n              const sum = (context.dataset.data || []).reduce((a, b) => a + b, 0) || 1;\n              const pct = ((context.parsed / sum) * 100).toFixed(1);\n              return hasData ? `${context.label}: ${context.parsed} (${pct}%)` : emptyLabel;\n            }\n          }\n        }\n      },\n      layout: {\n        padding: { top: 8, bottom: 8, left: 8, right: 8 }\n      },\n      cutout: (CC && CC.cutout.base) ||",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ",\n      // Espessura adaptativa para telas menores via cutout dinâmico\n      onResize: function(chart, size) {\n        const w = size.width || canvas.clientWidth;\n        const bp = (CC && CC.breakpoints) || { sm: 480, md: 768 };\n        const co = (CC && CC.cutout) || { base:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", sm:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", md:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "};\n        const lb = (CC && CC.legendBox) || { base: 10, sm: 9 };\n        if (w < bp.sm) {\n          chart.options.cutout = co.sm;\n          chart.data.datasets[0].borderWidth = 1.5;\n          chart.options.plugins.legend.labels.boxWidth = lb.sm;\n          chart.options.plugins.legend.labels.boxHeight = lb.sm;\n        } else if (w < bp.md) {\n          chart.options.cutout = co.md;\n          chart.data.datasets[0].borderWidth = 2;\n          chart.options.plugins.legend.labels.boxWidth = lb.base;\n          chart.options.plugins.legend.labels.boxHeight = lb.base;\n        } else {\n          chart.options.cutout = co.base;\n          chart.data.datasets[0].borderWidth = 2;\n          chart.options.plugins.legend.labels.boxWidth = lb.base;\n          chart.options.plugins.legend.labels.boxHeight = lb.base;\n        }\n      }\n    },\n    // Se ChartDataLabels estiver registrado, priorizamos ele e desativamos nosso plugin de rótulo\n    plugins: [arcShadow].concat(window.ChartDataLabels ? [] : [valueLabelsPlugin])\n  });\n\n  // Legenda nativa do Chart.js restaurada\n\n  // Renderiza legenda custom colada ao canvas\n  try {\n    const legendContainer = document.getElementById(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ");\n    if (legendContainer) {\n      const labels = chart.data.labels || [];\n      const bg = chart.data.datasets[0].backgroundColor || [];\n      legendContainer.innerHTML =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n      labels.forEach((label, i) => {\n        const item = document.createElement(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ");\n        item.className =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        const dot = document.createElement(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ");\n        dot.className =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        const color = Array.isArray(bg[i]) ? bg[i][1] : bg[i] ||",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        dot.style.background = color;\n        const text = document.createElement(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ");\n        text.className =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        text.textContent = label;\n        item.appendChild(dot);\n        item.appendChild(text);\n        legendContainer.appendChild(item);\n      });\n    }\n  } catch (e) {}\n\n  function updateChart(periodo) {\n    period = periodo;\n    const values = pickData(period);\n    const sum = values.reduce((a, b) => a + b, 0);\n    const empty = sum === 0;\n    chart.data.labels = empty ? [emptyLabel] : [labelPot, labelAtv, labelIna];\n    chart.data.datasets[0].data = empty ? [1] : values;\n    const colors = empty ? [",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "] : [themeInfo, themeSuccess, themeSecondary];\n    gradientFills = empty ? colors : colors.map(c => makeVerticalGradient(c));\n    chart.data.datasets[0].backgroundColor = empty ? colors : gradientFills;\n    chart.update();\n  }\n\n  function getDatalabelsStyle(mode) {\n    const color = getComputedStyle(document.documentElement).getPropertyValue(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ").trim() ||",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n    const strokeColor =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "; // remove contorno\n    const base = {\n      formatter: function(value, context) {\n        const sum = (context.dataset.data || []).reduce((a, b) => a + b, 0) || 1;\n        if (!sum || !value) return",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        const pct = (value / sum) * 100;\n        if (pct < 3) return",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        const pctText = pct >= 10 ? pct.toFixed(0) +",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ": pct.toFixed(1) +",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ";\n        return pctText;\n      },\n      color,\n      textStrokeColor: strokeColor,\n      textStrokeWidth: 0,\n      font: { weight:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", size: 12, family:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "},\n      clamp: true,\n      clip: false\n    };\n    if (mode ===",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ") {\n      return Object.assign({}, base, { display: false });\n    }\n    if (mode ===",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ") {\n      return Object.assign({}, base, { align:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", anchor:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", offset: 6 });\n    }\n    return Object.assign({}, base, { align:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", anchor:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ");\n  const styleCurrent = document.getElementById(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", function(){ applyStyle(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", function(){ applyStyle(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", function(){ applyStyle(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", target ===",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", target ===",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", () => { setActive(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "); updateChart(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": ", () => { setActive(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "); updateChart(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\clientes.js",
+      "snippet": "); });\n  }\n\n  try {\n    console.log(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ");\n      const v = parseInt(s.length === 3 ? s.split(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ").map(c => c + c).join(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ") : s, 16);\n      return { r: (v >> 16) & 255, g: (v >> 8) & 255, b: v & 255 };\n    };\n    const { r, g: gg, b } = rgb(hex);\n    g.addColorStop(0, `rgba(${r}, ${gg}, ${b}, 0.35)`);\n    g.addColorStop(1, `rgba(${r}, ${gg}, ${b}, 0.95)`);\n    return g;\n  }\n\n  let period =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ";\n  function pickData() { return period ===",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": "] : labels.map((_, i) => makeVerticalGradient(colorAt(i)));\n\n  const valueLabelsPlugin = {\n    id:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ",\n    afterDatasetsDraw(chart) {\n      const { ctx } = chart;\n      ctx.save();\n      const meta = chart.getDatasetMeta(0);\n      if (!meta || !meta.data) return;\n      const sum = (chart.data.datasets[0].data || []).reduce((a, b) => a + b, 0) || 1;\n      meta.data.forEach((arc, index) => {\n        const value = chart.data.datasets[0].data[index];\n        if (!value) return;\n        const pct = ((value / sum) * 100).toFixed(0) +",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ";\n        const pos = arc.tooltipPosition();\n        ctx.font =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ";\n        ctx.fillStyle =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ";\n        ctx.textAlign =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ";\n        ctx.textBaseline =",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ";\n        ctx.fillText(pct, pos.x, pos.y);\n      });\n      ctx.restore();\n    }\n  };\n\n  const chart = new Chart(ctx, {\n    type:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": "] : colors,\n        borderColor:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ",\n        borderWidth: 2,\n        hoverOffset: 8,\n        spacing: 2\n      }]\n    },\n    options: {\n      responsive: true,\n      maintainAspectRatio: false,\n      plugins: {\n        legend: { \n          position:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", \n          align:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", \n          labels: { \n            padding: 18, \n            usePointStyle: true, \n            boxWidth: 10, \n            boxHeight: 10,\n            // garantir que TODOS os labels apareçam, mesmo com valor 0\n            generateLabels(chart) {\n              const data = chart.data;\n              const ds = (data.datasets && data.datasets[0]) || {};\n              const bg = ds.backgroundColor || [];\n              const labels = data.labels || [];\n              return labels.map((text, i) => ({\n                text,\n                fillStyle: Array.isArray(bg[i]) ? bg[i][1] : bg[i] ||",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ",\n                strokeStyle:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ",\n                hidden: false,\n                index: i\n              }));\n            }\n          } \n        },\n        datalabels: (window.ChartDataLabels ? { formatter: (v, ctx) => {\n          const sum = (ctx.dataset.data || []).reduce((a, b) => a + b, 0) || 1;\n          if (!v || !sum) return",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ";\n          const pct = (v / sum) * 100;\n          return pct >= 3 ? (pct >= 10 ? pct.toFixed(0)+",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ": pct.toFixed(1)+",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ") :",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ";\n        }, color:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", font: { weight:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", size: 12 } } : undefined)\n      },\n      cutout: (CC && CC.cutout && CC.cutout.base) ||",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ",\n      onResize: function(chart, size) {\n        const w = size.width || canvas.clientWidth;\n        const bp = (CC && CC.breakpoints) || { sm: 480, md: 768 };\n        const co = (CC && CC.cutout) || { base:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", sm:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", md:",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": "};\n        if (w < bp.sm) {\n          chart.options.cutout = co.sm;\n          chart.data.datasets[0].borderWidth = 1.5;\n        } else if (w < bp.md) {\n          chart.options.cutout = co.md;\n          chart.data.datasets[0].borderWidth = 2;\n        } else {\n          chart.options.cutout = co.base;\n          chart.data.datasets[0].borderWidth = 2;\n        }\n      }\n    },\n    plugins: window.ChartDataLabels ? [] : [valueLabelsPlugin]\n  });\n\n  function update(periodo) {\n    period = periodo;\n    state = computeState();\n    chart.data.labels = state.noLabels ? [",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": "] : labels;\n    chart.data.datasets[0].data = state.data;\n    chart.data.datasets[0].backgroundColor = state.noLabels ? [",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", t ===",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", t ===",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", () => { setActive(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": "); update(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": ", () => { setActive(",
+      "type": "ui_text",
+      "where": "js"
+    },
+    {
+      "file": "static\\js\\servicos.js",
+      "snippet": "); update(",
+      "type": "ui_text",
+      "where": "js"
+    }
+  ],
+  "user_data": [
+    {
+      "file": "templates\\agenda.html",
+      "snippet": "{{ _('Selecione um cliente...') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\agenda.html",
+      "snippet": "{{ c.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\agenda.html",
+      "snippet": "{{ s.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\agenda.html",
+      "snippet": "{{ url_for('clientes.clientes_salvar') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\agenda.html",
+      "snippet": "{{ _('Informações adicionais sobre o cliente...') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\agenda.html",
+      "snippet": "{{ _('Selecione um cliente...')|tojson }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\agenda.html",
+      "snippet": "{{ _('Erro ao salvar cliente') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\agenda.html",
+      "snippet": "{{ _('Selecione um cliente...')|tojson }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\auth_registrar.html",
+      "snippet": "{{ _('Seu nome completo') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\base.html",
+      "snippet": "{{ url_for('clientes.clientes_list') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\base.html",
+      "snippet": "{{ url_for('servicos.servicos_list') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\base.html",
+      "snippet": "{{ current_user.nome[0].upper() }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\base.html",
+      "snippet": "{{ current_user.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\billing.html",
+      "snippet": "{{ customer_name or org.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\billing.html",
+      "snippet": "{{ _('Gestão de clientes e serviços') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.total_clientes }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.clientes_mes_atual - dashboard_data.clientes_mes_passado }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.clientes_mes_atual - dashboard_data.clientes_mes_passado }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.clientes_potenciais_mes }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.clientes_ativos_mes }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.clientes_inativos_mes }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.clientes_potenciais_total }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.clientes_ativos_total }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ dashboard_data.clientes_inativos_total }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ c.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ c.nome|e }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ c.observacoes|e if c.observacoes else '' }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for('clientes.clientes_deletar', id=c.id) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ _('Excluir este cliente?') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ _('Nenhum cliente cadastrado') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ _('Adicione seu primeiro cliente usando o formulário acima!') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ [pagina * itens_por_pagina, total_clientes]|min }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ total_clientes }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ _('clientes') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for('clientes.clientes_list', \n                                            pagina=pagina-1, \n                                            status=status_filter, \n                                            ordenacao=ordenacao, \n                                            pesquisa=pesquisa) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for('clientes.clientes_list', \n                                            pagina=1, \n                                            status=status_filter, \n                                            ordenacao=ordenacao, \n                                            pesquisa=pesquisa) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for('clientes.clientes_list', \n                                            pagina=p, \n                                            status=status_filter, \n                                            ordenacao=ordenacao, \n                                            pesquisa=pesquisa) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for('clientes.clientes_list', \n                                            pagina=total_paginas, \n                                            status=status_filter, \n                                            ordenacao=ordenacao, \n                                            pesquisa=pesquisa) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for('clientes.clientes_list', \n                                            pagina=pagina+1, \n                                            status=status_filter, \n                                            ordenacao=ordenacao, \n                                            pesquisa=pesquisa) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for('clientes.clientes_salvar') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ _('Informações adicionais sobre o cliente...') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ _('Informações adicionais sobre o cliente...') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for('static', filename='js/clientes.js') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\clientes.html",
+      "snippet": "{{ url_for(\"clientes.clientes_editar\", id=0) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\dashboard.html",
+      "snippet": "{{ url_for('clientes.clientes_list') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\dashboard.html",
+      "snippet": "{{ proximo_agendamento.titulo or _('Sessão') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\dashboard.html",
+      "snippet": "{{ clientes_ativos or 0 }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\dashboard.html",
+      "snippet": "{{ _('clientes ativos') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\financeiro.html",
+      "snippet": "{{ _('Selecione um cliente') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\financeiro.html",
+      "snippet": "{{ cliente.id }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\financeiro.html",
+      "snippet": "{{ cliente.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\financeiro.html",
+      "snippet": "{{ cliente.nome if cliente else 'Cliente #' + lancamento.cliente_id|string }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\financeiro.html",
+      "snippet": "{{ lancamento.descricao }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\financeiro.html",
+      "snippet": "{{ lancamento.descricao }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\org.html",
+      "snippet": "{{ org.nome if org else '' }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ _('Selecione um cliente...') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ c.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ cli.nome if cli else ('Cliente #' ~ p.cliente_id) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ p.titulo[:30] }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ cli.nome|urlencode }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ p.titulo|urlencode }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ p.titulo|e }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ p.observacoes|e if p.observacoes else '' }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ p.cliente_id }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ p.cliente_id }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ p.titulo|e }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ _('Selecione um cliente...') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ c.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ c.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\propostas.html",
+      "snippet": "{{ s.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\servicos.html",
+      "snippet": "{{ url_for('servicos.servicos_salvar') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\servicos.html",
+      "snippet": "{{ total_servicos }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\servicos.html",
+      "snippet": "{{ s.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\servicos.html",
+      "snippet": "{{ s.descricao[:60] }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\servicos.html",
+      "snippet": "{{ s.nome|e }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\servicos.html",
+      "snippet": "{{ s.descricao|e if s.descricao else '' }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\servicos.html",
+      "snippet": "{{ url_for('servicos.servicos_deletar', id=s.id) }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\servicos.html",
+      "snippet": "{{ url_for('static', filename='js/servicos.js') }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\settings.html",
+      "snippet": "{{ user.nome[:1].upper() }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\settings.html",
+      "snippet": "{{ user.nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.cliente_nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.servico_nome }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.observacoes[:50] }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.cliente_telefone_so_numeros }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ ('Olá ' ~ evento.cliente_nome ~ ', seu horário está marcado para ' ~ evento.data_hora_formatada ~ '.') | urlencode }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.cliente_email }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ ('Olá ' ~ evento.cliente_nome ~ ', lembrete do seu horário ' ~ evento.data_hora_formatada ~ '.') | urlencode }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.cliente_id }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.cliente_nome|e }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.servico_id }}",
+      "type": "user_data",
+      "where": "html"
+    },
+    {
+      "file": "templates\\partials\\agenda_table_rows.html",
+      "snippet": "{{ evento.observacoes|e if evento.observacoes else '' }}",
+      "type": "user_data",
+      "where": "html"
+    }
+  ]
+}
