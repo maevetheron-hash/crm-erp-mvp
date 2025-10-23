@@ -1,37 +1,6 @@
-WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
- * Running on http://127.0.0.1:5000
-Press CTRL+C to quit
-127.0.0.1 - - [21/Oct/2025 16:27:05] "GET /servicos HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:27:05] "GET /static/images/logo.svg HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:27:05] "GET /favicon.ico HTTP/1.1" 404 -
-127.0.0.1 - - [21/Oct/2025 16:27:07] "GET /healthz HTTP/1.1" 404 -
-127.0.0.1 - - [21/Oct/2025 16:27:07] "GET /readyz HTTP/1.1" 404 -
-127.0.0.1 - - [21/Oct/2025 16:27:08] "GET /auth/login HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:27:08] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:27:12] "POST /auth/login HTTP/1.1" 302 -
-127.0.0.1 - - [21/Oct/2025 16:27:12] "GET /dashboard HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:27:12] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:27:19] "GET /clientes HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:27:19] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:27:31] "GET /servicos HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:27:31] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:27:35] "GET /propostas HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:27:35] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:27:59] "GET /agenda HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:27:59] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:27:59] "GET /api/agenda HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:28:03] "GET /financeiro HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:28:03] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:28:04] "GET /api/financeiro/mensal HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:28:06] "GET /agenda HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:28:06] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:28:06] "GET /api/agenda HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:34:24] "GET /healthz HTTP/1.1" 404 -
-127.0.0.1 - - [21/Oct/2025 16:34:24] "GET /readyz HTTP/1.1" 404 -
-127.0.0.1 - - [21/Oct/2025 16:34:24] "GET /auth/login HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:34:25] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:35:05] "POST /auth/login HTTP/1.1" 302 -
-127.0.0.1 - - [21/Oct/2025 16:35:06] "GET /dashboard HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:35:06] "GET /static/images/logo.svg HTTP/1.1" 304 -
-127.0.0.1 - - [21/Oct/2025 16:35:12] "GET /clientes HTTP/1.1" 200 -
-127.0.0.1 - - [21/Oct/2025 16:35:12] "GET /static/images/logo.svg HTTP/1.1" 304 -
+Traceback (most recent call last):
+  File "D:\_Projetos\crm-erp-mvp\test_server.py", line 11, in <module>
+    from app_core import create_app
+  File "D:\_Projetos\crm-erp-mvp\app_core\__init__.py", line 5, in <module>
+    from app_core.i18n import babel
+ImportError: cannot import name 'babel' from 'app_core.i18n' (D:\_Projetos\crm-erp-mvp\app_core\i18n.py)

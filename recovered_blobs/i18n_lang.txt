@@ -1,0 +1,65 @@
+﻿from flask import Blueprint, redirect, url_for, render_template, request, session, make_response
+from flask_login import login_required, current_user
+from datetime import date
+from sqlalchemy import func
+from models import Cliente, Agenda, Lancamento
+
+
+bp = Blueprint('main', __name__)
+
+
+@bp.route('/')
+def index():
+    return redirect(url_for('main.dashboard'))
+
+
+@bp.route('/lang/<lang_code>')
+def set_language(lang_code: str):
+    if lang_code not in {'pt', 'en'}:
+        lang_code = 'pt'
+    session['lang'] = lang_code
+    resp = make_response(redirect(request.referrer or url_for('main.dashboard')))
+    resp.set_cookie('lang', lang_code, max_age=60*60*24*365)
+    return resp
+
+
+@bp.route('/dashboard')
+@login_required
+def dashboard():
+    hoje = date.today()
+
+    try:
+        clientes_ativos = Cliente.query.count()
+    except:
+        clientes_ativos = 0
+
+    try:
+        sessoes_hoje = Agenda.query.filter(
+            func.date(Agenda.inicio) == hoje
+        ).count()
+    except:
+        sessoes_hoje = 0
+
+    try:
+        faturamento_mes = Lancamento.query.with_entities(func.sum(Lancamento.valor)).filter(
+            Lancamento.status == 'pago',
+            func.extract('month', Lancamento.data) == hoje.month,
+            func.extract('year', Lancamento.data) == hoje.year
+        ).scalar() or 0.0
+    except:
+        faturamento_mes = 0.0
+
+    moeda = current_user.moeda or 'BRL'
+    # Mapear moeda -> locale simples
+    locale = 'pt_BR' if request.args.get('lang') == 'pt' else 'en_US'
+
+    return render_template('dashboard.html',
+                           user=current_user,
+                           clientes_ativos=clientes_ativos,
+                           sessoes_hoje=sessoes_hoje,
+                           faturamento_mes=faturamento_mes,
+                           moeda_simbolo=("R$" if moeda == 'BRL' else "Ôé¼" if moeda == 'EUR' else "$"),
+                           moeda=moeda,
+                           locale=locale)
+
+

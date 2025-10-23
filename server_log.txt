@@ -1,5 +1,1 @@
-Criando aplicação...
-Aplicação criada com sucesso!
-Iniciando servidor...
- * Serving Flask app 'app_core'
- * Debug mode: on
+Erro ao criar aplicação: cannot import name 'babel' from 'app_core.i18n' (D:\_Projetos\crm-erp-mvp\app_core\i18n.py)

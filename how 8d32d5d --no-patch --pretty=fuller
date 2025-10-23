@@ -1,0 +1,21 @@
+[33m4f6c55a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrestore-21-10-12h[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m, [m[1;32mbackup/2025-10-21-i18n-revert[m[33m)[m HEAD@{Tue Oct 21 17:20:07 2025}: reset: moving to HEAD@{2025-10-21 12:00 -0300}
+[33m4f6c55a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrestore-21-10-12h[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m, [m[1;32mbackup/2025-10-21-i18n-revert[m[33m)[m HEAD@{Tue Oct 21 17:04:34 2025}: reset: moving to HEAD@{2025-10-21 12:00 -0300}
+[33m8d32d5d[m HEAD@{Tue Oct 21 17:01:21 2025}: commit: WIP: snapshot antes do restore
+[33m4f6c55a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrestore-21-10-12h[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m, [m[1;32mbackup/2025-10-21-i18n-revert[m[33m)[m HEAD@{Tue Oct 21 16:55:55 2025}: checkout: moving from backup/2025-10-21-i18n-revert to restore-21-10-12h
+[33m4f6c55a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrestore-21-10-12h[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m, [m[1;32mbackup/2025-10-21-i18n-revert[m[33m)[m HEAD@{Tue Oct 21 16:15:21 2025}: checkout: moving from main to backup/2025-10-21-i18n-revert
+[33m4f6c55a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrestore-21-10-12h[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m, [m[1;32mbackup/2025-10-21-i18n-revert[m[33m)[m HEAD@{Tue Oct 21 15:57:33 2025}: reset: moving to origin/main
+[33m4f6c55a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrestore-21-10-12h[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m, [m[1;32mbackup/2025-10-21-i18n-revert[m[33m)[m HEAD@{Tue Oct 21 15:57:22 2025}: checkout: moving from backup/2025-10-21-i18n-revert to main
+[33m4f6c55a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrestore-21-10-12h[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m, [m[1;32mbackup/2025-10-21-i18n-revert[m[33m)[m HEAD@{Tue Oct 21 15:57:11 2025}: checkout: moving from main to backup/2025-10-21-i18n-revert
+[33m4f6c55a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrestore-21-10-12h[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m, [m[1;32mbackup/2025-10-21-i18n-revert[m[33m)[m HEAD@{Fri Oct 3 12:37:32 2025}: commit: Primeiro commit
+[33m6b01c5a[m HEAD@{Thu Oct 2 17:04:12 2025}: commit: test: adicionar teste de exportacao de PDF (mock reportlab)
+[33mf02bdac[m HEAD@{Thu Oct 2 17:01:21 2025}: commit: test: adicionar testes de login/logout, APIs JSON (agenda/financeiro) e CRUD de clientes/propostas; docs: atualizar README com execucao local e CI
+[33md02a505[m HEAD@{Thu Oct 2 15:39:36 2025}: commit: ci: adicionar GitHub Actions para rodar pytest (smoke tests)
+[33m5573f48[m HEAD@{Thu Oct 2 15:27:53 2025}: commit: chore: start_server usa create_app (test_server); test: adicionar smoke tests de rotas principais
+[33mbc530f3[m HEAD@{Thu Oct 2 15:13:05 2025}: commit: fix: endpoints namespaced em templates; ajustar navbar; corrigir partials agenda; import lazy reportlab; helpers nav_url/nav_active; test_server sem reloader; estabiliza create_app
+[33m47a15ed[m HEAD@{Thu Sep 18 12:37:38 2025}: commit: Chore: modulariza com Blueprints, adiciona config por ambiente e extensions; ajusta templates e entrypoint run_blueprints.py
+[33m40f2133[m HEAD@{Thu Sep 18 11:05:36 2025}: commit: Feat(Propostas): lista/cria/exclui e exporta PDF; link na navbar
+[33m7338c14[m HEAD@{Thu Sep 18 10:52:03 2025}: commit: Docs: Atualiza README com status completo do sistema funcionando
+[33me879530[m HEAD@{Thu Sep 18 10:46:58 2025}: commit: Fix: Adiciona rotas API financeiro faltantes (mensal e semanal)
+[33mbdfb424[m HEAD@{Thu Sep 18 10:41:02 2025}: commit: Fix: Adiciona rota api_agenda faltante para corrigir erro na página de agenda
+[33m30d838b[m HEAD@{Thu Sep 18 10:34:53 2025}: Branch: renamed refs/heads/master to refs/heads/main
+[33m30d838b[m HEAD@{Thu Sep 18 10:34:27 2025}: commit (initial): Initial commit: CRM/ERP MVP com versão estável funcional

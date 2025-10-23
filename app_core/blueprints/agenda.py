@@ -81,8 +81,6 @@ def agenda():
                            locale=locale,
                            fc_locale=to_fc_locale(lang),
                            js_intl_locale=to_js_intl_locale(lang),
-                           current_lang=lang,
-                           current_flag=to_flag_code(lang),
                            moeda=moeda,
                            moeda_simbolo=moeda_simbolo,
                            status_filter=status_filter)

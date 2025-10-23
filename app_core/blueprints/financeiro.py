@@ -43,10 +43,8 @@ def financeiro():
                            moeda_simbolo=moeda_simbolo,
                            moeda=moeda,
                            locale=locale,
-                           current_lang=lang,
-                           current_flag=to_flag_code(lang))
-
-
+                           lang=lang    
+                           )
 @bp.route('/financeiro/salvar', methods=['POST'], endpoint='financeiro_salvar')
 @login_required
 def financeiro_salvar():

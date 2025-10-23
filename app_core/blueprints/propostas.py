@@ -30,7 +30,8 @@ def propostas_list():
     moeda = currency_for_lang(lang)
     moeda_simbolo = currency_symbol(moeda)
     locale = to_babel_locale(lang)
-    return render_template('propostas.html', clientes=clientes, propostas=propostas, servicos=servicos, negociacoes_pendentes=metrics['negociacoes_pendentes'], moeda_simbolo=moeda_simbolo, moeda=moeda, locale=locale, current_lang=lang, current_flag=to_flag_code(lang))
+    return render_template('propostas.html', clientes=clientes, propostas=propostas, servicos=servicos, negociacoes_pendentes=metrics['negociacoes_pendentes'], moeda_simbolo=moeda_simbolo, moeda=moeda, locale=locale
+    )
 
 
 @bp.route('/propostas/salvar', methods=['POST'], endpoint='propostas_salvar')
